@@ -1,0 +1,3411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Research Insight Assistant Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f5f6f9;
+        --surface: #ffffff;
+        --surface-muted: #f8fafc;
+        --surface-strong: #ebedf1;
+        --line: #e5e8ed;
+        --line-soft: #f0f2f5;
+        --text: #515164;
+        --text-muted: #9c9cac;
+        --heading: #313140;
+        --blue: #00bfbd;
+        --blue-soft: #edfafa;
+        --green: #0de298;
+        --green-soft: #ecfff9;
+        --amber: #ff4338;
+        --amber-soft: #fff1f1;
+        --shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; font-family: "Noto Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+      body { background: var(--bg); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; }
+      button, input, textarea, select { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease, transform .18s ease, color .18s ease, opacity .18s ease; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(81, 81, 100, 0.08);
+        border-color: #d6dae2;
+      }
+      .app { height: 960px; min-height: 960px; padding: 28px; overflow: hidden; }
+      .layout { max-width: 1240px; height: 100%; min-height: 0; margin: 0 auto; display: grid; gap: 24px; grid-template-columns: 220px minmax(0,1fr); }
+      .sidebar, .card, .panel, .topbar, .section, .mobile-nav, .hero-panel, .dashboard-panel { background: var(--surface); border: 1px solid var(--line); box-shadow: none; border-radius: 12px; }
+      .sidebar { padding: 24px 16px 40px; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+      .brand { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; padding: 0 4px; }
+      .brand-mark {
+        width: 32px;
+        height: 40px;
+        object-fit: contain;
+        display: block;
+      }
+      .brand-copy { display: grid; gap: 2px; }
+      .brand-copy .eyebrow { margin: 0; font-size: 14px; color: var(--text-muted); font-weight: 500; }
+      .brand-copy h1 { margin: 0; font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; color: var(--heading); }
+      .nav-list { display: grid; gap: 16px; margin-top: 18px; }
+      .nav-btn {
+        display: flex; width: 100%; align-items: center; gap: 12px; height: 40px; padding: 0 16px; border-radius: 12px;
+        border: 1px solid transparent; background: transparent; color: var(--text); font-size: 15px; font-weight: 500; text-align: left;
+      }
+      .nav-icon { width: 20px; height: 20px; object-fit: contain; opacity: 0.84; flex: 0 0 auto; }
+      .nav-btn.active .nav-icon { opacity: 1; }
+      .nav-btn:hover { background: var(--surface-muted); color: var(--heading); }
+      .nav-btn.active { background: var(--surface-strong); color: var(--heading); }
+      .workspace {
+        margin-top: auto;
+        margin-bottom: 0;
+        width: 100%;
+        max-width: none;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px 12px;
+      }
+      .workspace .label { font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+      .workspace .value { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--text); }
+      .mobile-nav { display: none; padding: 16px; margin-bottom: 16px; }
+      .mobile-nav { position: sticky; top: 12px; z-index: 20; }
+      .mobile-nav-row { display: flex; gap: 10px; overflow: auto; padding-top: 14px; }
+      .mobile-nav .nav-btn { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); height: 38px; }
+      .main { display: grid; gap: 16px; min-height: 0; overflow: auto; }
+      .topbar {
+        padding: 18px 30px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 96px;
+      }
+      .topbar-copy { display: grid; align-content: center; gap: 6px; }
+      .eyebrow { margin: 0; font-size: 13px; color: var(--text-muted); font-weight: 500; }
+      .title { margin: 0; font-size: 34px; line-height: 1.04; letter-spacing: -0.04em; color: var(--heading); font-weight: 700; }
+      .topbar-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+      .pill, .badge {
+        display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+        white-space: nowrap; border: 1px solid transparent;
+      }
+      .pill { border-radius: 8px; padding: 9px 14px; font-size: 14px; font-weight: 600; }
+      .pill-dark { background: #515164; color: white; }
+      .pill-dark:hover { background: #313140; transform: translateY(-1px); }
+      .pill-light { background: var(--surface-muted); color: var(--text); border-color: var(--line-soft); }
+      .badge-blue { background: var(--blue-soft); color: #009897; border-color: #d5f4f4; }
+      .badge-mint { background: var(--green-soft); color: #039855; border-color: #d7f7eb; }
+      .badge-warm { background: var(--amber-soft); color: #ff4338; border-color: #ffd8d5; }
+      .badge-cool { background: var(--surface-muted); color: var(--text-muted); border-color: var(--line); }
+      .badge-sand { background: var(--surface-muted); color: var(--text); border-color: var(--line); }
+      .section { padding: 20px 24px; }
+      .section-title { margin: 0; font-size: 26px; line-height: 1.08; letter-spacing: -0.04em; color: var(--heading); }
+      .section-desc { margin: 10px 0 0 0; max-width: 760px; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+      .hero-panel {
+        position: relative;
+        min-height: 256px;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 364px;
+        gap: 24px;
+        overflow: hidden;
+      }
+      .hero-copy { display: grid; align-content: center; gap: 12px; max-width: 688px; }
+      .hero-kicker { margin: 0; font-size: 16px; line-height: 1.2; color: var(--text); font-weight: 500; }
+      .hero-title {
+        margin: 0;
+        font-size: 52px;
+        line-height: 1.08;
+        letter-spacing: -0.06em;
+        color: var(--heading);
+        max-width: 620px;
+        font-weight: 700;
+      }
+      .hero-desc { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-muted); max-width: 620px; font-weight: 500; }
+      .hero-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+      .metrics { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .card { padding: 20px; }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .metric-label { font-size: 12px; color: var(--heading); font-weight: 700; }
+      .metric-value { margin-top: 10px; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.05em; color: var(--heading); }
+      .metric-desc { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--text-muted); font-weight: 500; }
+      .grid-2 { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+      .dashboard-panels { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
+      .dashboard-panel { padding: 20px; }
+      .panel-intro { margin: 6px 0 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+      .snapshot-card {
+        position: relative;
+        display: grid;
+        align-content: start;
+        gap: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        min-height: 176px;
+      }
+      .mini-bars {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        display: flex;
+        align-items: end;
+        gap: 8px;
+        height: 42px;
+      }
+      .mini-bars span {
+        display: block;
+        width: 20px;
+        border-radius: 8px;
+        background: #cfd5df;
+      }
+      .mini-bars span:nth-child(2) { background: #a8b2c0; }
+      .mini-bars span:nth-child(3) { background: #b9c2cd; }
+      .mini-bars span:nth-child(4) { background: #515164; }
+      .stack { display: grid; gap: 14px; }
+      .bar-list { margin-top: 16px; display: grid; gap: 14px; }
+      .bar-row { display: grid; gap: 8px; }
+      .bar-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+      .bar-meta strong { color: var(--heading); }
+      .bar-track { height: 12px; border-radius: 999px; background: #edf1f7; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; background: #356ae6; }
+      .bar-fill.painpoint { background: #FF4438; }
+      .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .team-list { margin-top: 18px; display: grid; gap: 18px; }
+      .team-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; color: var(--heading); }
+      .team-value { color: #7a8398; }
+      .insight-list { margin-top: 18px; display: grid; gap: 16px; }
+      .insight-card { border-radius: 18px; border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; }
+      .insight-title { margin: 0; font-size: 16px; line-height: 1.5; color: var(--heading); }
+      .insight-meta { margin: 6px 0 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+      .insight-more {
+        margin-top: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        color: var(--heading);
+        font-size: 14px;
+        font-weight: 600;
+        width: fit-content;
+      }
+      .insight-more:hover {
+        background: var(--surface-strong);
+        border-color: #d6dae2;
+      }
+      .segment-layout { margin-top: 14px; display: grid; gap: 20px; }
+      .survey-summary-grid {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+        height: 100%;
+      }
+      .survey-summary-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 8px;
+      }
+      .survey-summary-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .survey-summary-value {
+        font-size: 28px;
+        line-height: 1;
+        font-weight: 700;
+        color: var(--heading);
+        letter-spacing: -0.04em;
+      }
+      .survey-summary-copy {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .survey-mini-stats {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .survey-mini-stat {
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 12px;
+        display: grid;
+        gap: 6px;
+      }
+      .survey-mini-stat-value {
+        font-size: 22px;
+        line-height: 1;
+        font-weight: 700;
+        color: var(--heading);
+        letter-spacing: -0.03em;
+      }
+      .survey-mini-stat-label {
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+      .survey-team-stack,
+      .survey-latest-stack {
+        display: grid;
+        gap: 10px;
+      }
+      .survey-team-row,
+      .survey-latest-item {
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 12px 14px;
+        display: grid;
+        gap: 8px;
+      }
+      .survey-team-row-top,
+      .survey-latest-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .survey-team-meta,
+      .survey-latest-meta {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .survey-status-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+        height: 100%;
+      }
+      .survey-status-item {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+        height: 100%;
+      }
+      .survey-status-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .survey-status-title {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.45;
+        color: var(--heading);
+        font-weight: 700;
+      }
+      .survey-status-meta {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .survey-status-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .survey-status-kpi {
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 12px;
+      }
+      .survey-status-kpi .survey-summary-value {
+        font-size: 24px;
+      }
+      #dashboard-survey,
+      #dashboard-survey-status {
+        height: 100%;
+      }
+      .segment-list { display: grid; gap: 14px; }
+      .segment-row { display: grid; grid-template-columns: 14px minmax(0,1fr) auto; align-items: center; gap: 10px; font-size: 16px; color: var(--heading); }
+      .segment-dot { width: 10px; height: 10px; border-radius: 999px; }
+      .segment-value { color: #7a8398; }
+      .segment-donut { width: 112px; height: 112px; }
+      .segment-donut-wrap { display: flex; justify-content: flex-start; }
+      .segment-donut text { font-family: "Noto Sans", system-ui, sans-serif; fill: #7a8398; }
+      .toolbar { display: grid; gap: 12px; grid-template-columns: minmax(0,1.8fr) repeat(2,minmax(0,1fr)); }
+      .dashboard-toolbar {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+      }
+      .dashboard-toolbar .searchbox { min-height: 48px; }
+      .dashboard-grid-2 {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      }
+      .source-list,
+      .persona-quick-grid {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .source-item,
+      .persona-quick-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .persona-quick-card { cursor: pointer; }
+      .persona-quick-card:hover {
+        border-color: #d8dde5;
+        transform: translateY(-1px);
+      }
+      .source-head,
+      .persona-quick-top,
+      .persona-quick-foot {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .source-title,
+      .persona-quick-name {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.45;
+        font-weight: 700;
+        color: var(--heading);
+      }
+      .source-meta,
+      .persona-quick-copy {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .persona-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .text-link-btn {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: #356ae6;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .text-link-btn:hover { color: #244fc0; }
+      .field, .searchbox {
+        display: flex; align-items: center; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+        overflow: hidden;
+      }
+      .field:hover, .searchbox:hover { border-color: #d8dde5; }
+      .searchbox { padding: 0 14px; gap: 10px; }
+      .searchbox span { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+      .searchbox input, .field select, .input-line, .textarea-line {
+        width: 100%; border: 0; outline: 0; background: transparent; color: var(--heading); font-size: 14px;
+      }
+      .field { padding: 0 14px; justify-content: space-between; gap: 12px; }
+      .field label { font-size: 14px; font-weight: 600; color: var(--heading); }
+      .page { display: grid; gap: 16px; }
+      .page-grid-2, .page-grid-3 { display: grid; gap: 16px; }
+      .page-grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .page-grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .research-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+      .research-list { display: grid; gap: 18px; }
+      .research-card {
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 18px 20px;
+      }
+      .research-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+      .research-card-title { margin: 0; max-width: 420px; font-size: 18px; line-height: 1.35; letter-spacing: -0.02em; color: var(--heading); }
+      .research-card-copy { margin: 18px 0 0 0; font-size: 16px; line-height: 1.45; color: #6f7890; }
+      .research-card-tags { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+      .token-chip {
+        display: inline-flex; align-items: center; border-radius: 999px; padding: 8px 16px;
+        background: #f3f6fb; color: #7f869b; font-size: 14px; font-weight: 600;
+      }
+      .token-chip.blue { color: #356ae6; background: #edf3ff; }
+      .token-chip.green { color: #18a567; background: #ebfff5; }
+      .token-chip.orange { color: #FF4438; background: #FFF1F1; }
+      .research-detail { border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 24px; }
+      .research-detail-title { margin: 18px 0 0 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.03em; color: var(--heading); }
+      .research-detail-copy { margin: 20px 0 0 0; font-size: 16px; line-height: 1.45; color: #6f7890; max-width: 640px; }
+      .research-detail-chips { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
+      .detail-mini-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 22px; }
+      .detail-mini-card { border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; }
+      .detail-mini-title { margin: 0; font-size: 12px; letter-spacing: 0; color: #7f869b; font-weight: 700; text-transform: none; }
+      .detail-mini-copy { margin: 10px 0 0 0; font-size: 18px; line-height: 1.45; color: var(--heading); font-weight: 700; }
+      .detail-mini-subcopy { margin: 10px 0 0 0; font-size: 14px; line-height: 1.45; color: #7f869b; }
+      .evidence-card-list { display: grid; gap: 14px; margin-top: 18px; }
+      .evidence-card {
+        border-radius: 16px; padding: 18px 20px; background: #eef3ff; border: 1px solid #e1e9fb;
+      }
+      .evidence-card.warm { background: #FFF1F1; border-color: #FFD8D5; }
+      .evidence-card-title { margin: 0; font-size: 16px; line-height: 1.45; color: var(--heading); }
+      .evidence-card-subtitle { margin: 6px 0 0 0; font-size: 14px; line-height: 1.4; color: #356ae6; }
+      .evidence-card.warm .evidence-card-subtitle { color: #FF4438; }
+      .stats-strip {
+        display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0;
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+      }
+      .stats-cell { padding: 18px 20px; }
+      .stats-cell + .stats-cell { border-left: 1px solid var(--line-soft); }
+      .stats-value { margin: 0; font-size: 16px; line-height: 1.35; color: var(--heading); font-weight: 700; }
+      .stats-copy { margin: 4px 0 0 0; font-size: 14px; line-height: 1.45; color: #7f869b; }
+      .profiles-toolbar {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: minmax(300px,1fr) minmax(172px,.58fr) minmax(190px,.68fr) minmax(160px,.52fr) minmax(180px,.62fr);
+      }
+      .profiles-toolbar .field { min-width: 0; gap: 6px; padding-left: 12px; padding-right: 12px; }
+      .profiles-toolbar .searchbox { min-width: 0; }
+      .profiles-toolbar .field span { white-space: nowrap; flex: 0 0 auto; }
+      .profiles-toolbar .field select {
+        width: auto;
+        min-width: 0;
+        flex: 1 1 auto;
+        appearance: none;
+        text-overflow: ellipsis;
+        font-size: 13px;
+      }
+      .profiles-grid { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0,1fr)); overflow: hidden; }
+      .profile-summary-card {
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 18px;
+        display: flex; flex-direction: column; min-height: 430px; overflow: hidden; min-width: 0;
+      }
+      .profile-summary-head { display: grid; grid-template-columns: 64px minmax(0,1fr); align-items: start; gap: 16px; position: relative; padding-right: 70px; }
+      .avatar-badge {
+        width: 64px; height: 64px; min-width: 64px; aspect-ratio: 1 / 1; border-radius: 50%;
+        display: grid; place-items: center; font-size: 24px; font-weight: 700; color: var(--heading);
+      }
+      .avatar-blue { background: #e8f0ff; }
+      .avatar-amber { background: #ffefd9; }
+      .avatar-green { background: #e7f7ee; }
+      .avatar-purple { background: #f2e8ff; }
+      .risk-chip {
+        display: inline-flex; align-items: center; justify-content: center;
+        position: absolute; top: 0; right: 0;
+        border-radius: 999px; padding: 6px 12px; min-width: 62px;
+        font-size: 14px; font-weight: 700; white-space: nowrap;
+      }
+      .risk-high { color: #FF4438; background: #FFF1F1; }
+      .risk-medium { color: #c58b19; background: #fff5d9; }
+      .risk-low { color: #3d9a72; background: #eaf9f0; }
+      .profile-summary-title {
+        margin: 0; font-size: 18px; line-height: 1.35; color: var(--heading);
+        overflow: hidden; max-width: 100%;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      }
+      .profile-summary-meta { margin: 8px 0 0 0; font-size: 14px; line-height: 1.4; color: #7f869b; }
+      .profile-pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+      .profile-section-block { margin-top: 14px; display: grid; gap: 6px; }
+      .profile-section-label { margin: 0; font-size: 14px; line-height: 1.4; color: #5b647a; font-weight: 700; }
+      .profile-section-copy { margin: 0; font-size: 16px; line-height: 1.45; color: var(--heading); overflow-wrap: break-word; }
+      .profile-footer-copy { margin: 14px 0 0 0; font-size: 14px; line-height: 1.45; color: #8c93a8; }
+      .profile-notes-link { margin-top: auto; padding-top: 14px; display: flex; justify-content: flex-end; font-size: 14px; line-height: 1.4; color: #356ae6; font-weight: 700; }
+      .library-card, .profile-card {
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 20px; cursor: pointer; text-align: left;
+      }
+      .library-card:hover, .profile-card:hover { border-color: #d8dde5; transform: translateY(-1px); box-shadow: var(--shadow); }
+      .library-card:focus-visible, .profile-card:focus-visible, .signal-btn:focus-visible, .detail-link:focus-visible, .nav-btn:focus-visible, .modal-close:focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible, #topbar-action:focus-visible {
+        outline: none;
+        border-color: #d6dae2;
+        box-shadow: 0 0 0 4px rgba(81, 81, 100, 0.08);
+      }
+      .library-card.highlight { border-color: var(--blue); background: var(--blue-soft); }
+      .card-title { margin: 14px 0 0 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 700; color: var(--heading); }
+      .card-copy { margin: 12px 0 0 0; font-size: 14px; line-height: 1.6; color: var(--text); font-weight: 500; }
+      .card-meta { margin-top: 16px; font-size: 14px; color: var(--text-muted); }
+      .label-sm { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--text-muted); }
+      .profile-meta { margin-top: 10px; font-size: 14px; color: var(--text-muted); }
+      .empty {
+        border-radius: 12px; border: 1px dashed var(--line); background: var(--surface);
+        padding: 48px 24px; text-align: center; box-shadow: var(--shadow);
+      }
+      .empty h3 { margin: 10px 0 0 0; font-size: 26px; color: var(--heading); letter-spacing: -0.03em; }
+      .empty p { margin: 12px auto 0 auto; max-width: 560px; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(15,23,42,0.42); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal {
+        width: min(880px, 100%); max-height: 82vh; overflow: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+        box-shadow: 0 20px 48px rgba(15,23,42,0.12);
+      }
+      .modal-head { padding: 18px 20px; border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+      .modal-title { margin: 0; font-size: 28px; letter-spacing: -0.03em; color: var(--heading); }
+      .modal-body { padding: 20px; display: grid; gap: 20px; }
+      .modal-close {
+        border-radius: 8px; border: 1px solid var(--line); background: var(--surface-muted); padding: 10px 16px; color: var(--text-muted); font-weight: 600;
+      }
+      .modal-close:hover, .btn-secondary:hover { background: #f2f4f7; color: var(--heading); }
+      .detail-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .detail-box { border-radius: 12px; border: 1px solid var(--line); background: var(--surface-muted); padding: 16px; }
+      .detail-box p { margin: 0; }
+      .detail-list { margin-top: 12px; display: grid; gap: 10px; }
+      .detail-link {
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface-muted); padding: 12px 14px; color: var(--heading); font-weight: 600;
+      }
+      .detail-link:hover { border-color: #d8dde5; background: #fff; }
+      .upload-backdrop {
+        padding: 32px;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(6px);
+      }
+      .upload-modal {
+        width: min(1056px, 100%);
+        max-height: calc(100vh - 64px);
+        overflow: auto;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.98);
+        padding: 26px 26px 24px;
+        box-shadow: 0 20px 56px rgba(15, 23, 42, 0.10);
+      }
+      .upload-shell { display: grid; gap: 22px; }
+      .upload-shell-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 2px 4px 0; }
+      .upload-shell-copy { display: grid; gap: 10px; align-content: start; }
+      .upload-shell-kicker { margin: 0; font-size: 14px; line-height: 1.4; color: #356ae6; font-weight: 600; }
+      .upload-shell-title {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        color: var(--heading);
+        font-weight: 700;
+      }
+      .upload-state-chip {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 34px; padding: 0 16px; border-radius: 999px;
+        background: #edf3ff; color: #356ae6; font-size: 14px; font-weight: 600;
+      }
+      .upload-form-card {
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: #ffffff;
+        padding: 44px 44px 28px;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+      }
+      .upload-copy-kicker { margin: 0; font-size: 14px; line-height: 1.4; color: #356ae6; font-weight: 600; }
+      .upload-copy-title {
+        margin: 16px 0 0 0;
+        font-size: 30px;
+        line-height: 1.18;
+        letter-spacing: -0.04em;
+        color: var(--heading);
+        font-weight: 700;
+        max-width: 760px;
+      }
+      .upload-grid { display: grid; gap: 22px; grid-template-columns: 1fr; margin-top: 28px; }
+      .upload-form-grid { display: grid; gap: 20px 24px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .field-stack { display: grid; gap: 16px; }
+      .field-label {
+        display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #5b647a;
+      }
+      .textarea {
+        width: 100%; min-height: 112px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; resize: none; color: var(--heading); line-height: 1.5;
+      }
+      .input {
+        width: 100%; height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 16px; color: var(--heading); line-height: 1.5;
+      }
+      .upload-field {
+        display: grid;
+        gap: 10px;
+      }
+      .persona-multiselect {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .persona-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--heading);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .persona-option input {
+        margin: 0;
+      }
+      .upload-select {
+        width: 100%;
+        height: 52px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 0 16px;
+        color: var(--heading);
+        line-height: 1.5;
+      }
+      .upload-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-top: 32px;
+      }
+      .upload-footnote {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #7f869b;
+      }
+      .upload-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+      .btn-primary {
+        border: 0; border-radius: 8px; background: #515164; color: white; height: 48px; min-width: 168px; font-size: 14px; font-weight: 600; padding: 0 22px;
+      }
+      .btn-primary:hover { background: #313140; }
+      .btn-secondary {
+        border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: #4f596f; height: 48px; min-width: 120px; font-size: 14px; font-weight: 600; padding: 0 22px;
+      }
+      .upload-processing-card {
+        border-radius: 24px;
+        border: 1px solid #eef2f6;
+        background: #ffffff;
+        padding: 32px;
+        box-shadow: 0 24px 56px rgba(15, 23, 42, 0.08);
+      }
+      .upload-processing-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .upload-status { display: grid; gap: 12px; }
+      .status-row {
+        display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 16px;
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface-muted);
+      }
+      .status-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .status-dot { width: 10px; height: 10px; border-radius: 999px; background: #cbd5e1; }
+      .status-dot.done { background: var(--green); }
+      .status-dot.active { background: var(--blue); animation: pulse 1.1s infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+      .skeleton { display: grid; gap: 12px; padding: 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-muted); }
+      .sk { height: 14px; border-radius: 999px; background: #d8dde5; animation: pulse 1.2s infinite; }
+      .sk.lg { height: 28px; width: 80%; }
+      .sk.sm { width: 36%; }
+      .upload-result-box {
+        border-radius: 20px; border: 1px solid var(--line); background: var(--surface-muted); padding: 20px;
+      }
+      .inline-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .mini-stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 16px; }
+      .mini-stat {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 12px;
+      }
+      .mini-stat-value { font-size: 22px; font-weight: 800; color: var(--heading); letter-spacing: -0.04em; }
+      .mini-stat-label { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+      .survey-layout { display: grid; gap: 16px; }
+      .survey-row { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+      .survey-panel {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .survey-spacer { min-height: 1px; }
+      .survey-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+      .survey-panel-title { margin: 0; font-size: 20px; line-height: 1.3; color: var(--heading); font-weight: 700; }
+      .survey-panel-copy { margin: 8px 0 0 0; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+      .survey-setup-card {
+        border-radius: 12px;
+        border: 1px dashed var(--line-strong);
+        background: var(--surface-muted);
+        padding: 18px;
+        margin-top: 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .survey-setup-meta {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .survey-setup-actions {
+        display: flex;
+        justify-content: flex-start;
+      }
+      .survey-empty-note {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .survey-objective {
+        width: 100%;
+        min-height: 112px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 16px;
+        resize: vertical;
+        color: var(--heading);
+        line-height: 1.6;
+      }
+      .survey-meta-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 16px; }
+      .survey-question-list, .survey-segment-list, .survey-result-list { display: grid; gap: 12px; margin-top: 16px; }
+      .survey-question-card, .survey-segment-card, .survey-result-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+      }
+      .survey-question-title, .survey-result-title { margin: 0; font-size: 15px; line-height: 1.5; color: var(--heading); font-weight: 700; }
+      .survey-question-meta, .survey-result-copy { margin: 8px 0 0 0; font-size: 14px; line-height: 1.6; color: var(--text-muted); }
+      .survey-segment-card { display: grid; gap: 10px; }
+      .survey-segment-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+      .survey-chart {
+        display: grid;
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .survey-chart-row {
+        display: grid;
+        gap: 8px;
+      }
+      .survey-chart-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .survey-chart-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .survey-chart-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        flex: 0 0 auto;
+      }
+      .survey-chart-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: #edf1f7;
+        overflow: hidden;
+      }
+      .survey-chart-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #515164 0%, #356ae6 100%);
+      }
+      .survey-chart-note {
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+      .survey-active-block {
+        margin-top: 18px;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+        display: grid;
+        gap: 14px;
+      }
+      .survey-active-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .survey-active-metric {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 14px;
+      }
+      .survey-active-value {
+        font-size: 24px;
+        line-height: 1;
+        font-weight: 700;
+        color: var(--heading);
+        letter-spacing: -0.04em;
+      }
+      .survey-active-label {
+        margin-top: 8px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+      .survey-active-copy {
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text);
+        white-space: pre-line;
+      }
+      .survey-email-preview {
+        margin-top: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 18px;
+      }
+      .survey-email-subject { margin: 0; font-size: 16px; line-height: 1.5; color: var(--heading); font-weight: 700; }
+      .survey-email-body { margin: 10px 0 0 0; font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-line; }
+      .question-editor {
+        display: grid;
+        gap: 14px;
+        margin-top: 24px;
+      }
+      .question-editor-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .question-editor-list {
+        display: grid;
+        gap: 14px;
+      }
+      .question-editor-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 14px;
+      }
+      .question-editor-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr) 220px;
+      }
+      .question-choice-list {
+        display: grid;
+        gap: 10px;
+      }
+      .question-choice-row {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .question-card-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .survey-upload-callout {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 18px 20px;
+      }
+      .survey-preview-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      .survey-preview-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .survey-preview-item {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .survey-preview-choice-list {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .survey-preview-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 24px;
+      }
+      .survey-recommend-grid {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .survey-recommend-card {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+        text-align: left;
+        justify-items: start;
+        align-items: start;
+        width: 100%;
+      }
+      .survey-recommend-card:hover {
+        border-color: #cfd7e4;
+        background: #f4f7fb;
+      }
+      .survey-recommend-card .survey-segment-head {
+        width: 100%;
+      }
+      .survey-recommend-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        width: 100%;
+      }
+      .survey-recommend-copy {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+        text-align: left;
+      }
+      .survey-recommend-users {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+        text-align: left;
+      }
+      .survey-email-section {
+        margin-top: 24px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface-muted);
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .survey-email-head {
+        margin-top: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .survey-email-title {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.4;
+        font-weight: 700;
+        color: var(--heading);
+        letter-spacing: -0.02em;
+      }
+      .survey-email-grid {
+        display: grid;
+        gap: 10px;
+      }
+      .survey-email-row {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text);
+      }
+      .survey-email-row strong {
+        color: var(--heading);
+      }
+      .survey-email-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .icon-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 160ms ease, border-color 160ms ease;
+      }
+      .icon-button:hover {
+        background: #f4f7fb;
+        border-color: #cfd7e4;
+      }
+      .icon-button svg {
+        width: 18px;
+        height: 18px;
+        stroke: #515164;
+      }
+      .survey-email-sendbox {
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .survey-email-sendhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .survey-email-sendtitle {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.5;
+        font-weight: 700;
+        color: var(--heading);
+      }
+      .survey-email-sendcopy {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .survey-send-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: #edf1f7;
+        overflow: hidden;
+      }
+      .survey-send-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7aa2ff 0%, #515164 100%);
+        transition: width 280ms ease;
+      }
+      .survey-send-steps {
+        display: grid;
+        gap: 10px;
+      }
+      .survey-email-message {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+      .muted { color: var(--text-muted); }
+      .hidden { display: none !important; }
+
+      @media (max-width: 1279px) {
+        .app { height: auto; min-height: 100vh; overflow: visible; }
+        .layout { grid-template-columns: 1fr; }
+        .sidebar { display: none; }
+        .main { overflow: visible; }
+        .mobile-nav { display: block; }
+      }
+
+      @media (max-width: 1023px) {
+        .hero-panel, .metrics, .page-grid-3, .grid-2, .dashboard-panels, .upload-grid, .dashboard-grid-2, .persona-quick-grid { grid-template-columns: 1fr; }
+        .page-grid-2, .toolbar, .detail-grid, .research-layout, .detail-mini-grid, .profiles-toolbar, .profiles-grid, .stats-strip, .survey-row, .survey-meta-grid, .question-editor-grid, .survey-active-grid, .survey-mini-stats, .survey-status-grid { grid-template-columns: 1fr; }
+        .mini-stat-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 767px) {
+        .app { padding: 12px; }
+        .page { gap: 16px; }
+        .title { font-size: 30px; }
+        .hero-title { font-size: 38px; }
+        .section-title { font-size: 26px; }
+        .topbar-actions { width: 100%; }
+        .topbar-actions > * { flex: 1; justify-content: center; }
+        .topbar, .section, .card, .modal-body, .modal-head, .upload-modal, .form-box, .result-box { padding: 16px; }
+        .toolbar, .form-grid { grid-template-columns: 1fr; }
+        .upload-backdrop { padding: 12px; }
+        .modal-backdrop { align-items: end; }
+        .modal { border-radius: 12px 12px 0 0; max-height: 88vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="mobile-nav">
+        <div class="brand">
+          <img class="brand-mark" src="src/assets/italki-icons/logo-italki-logomark.svg" alt="italki" />
+          <div class="brand-copy">
+            <p class="eyebrow">Research Ops</p>
+            <h1 style="font-size:20px">Insight AI</h1>
+          </div>
+        </div>
+        <div class="mobile-nav-row" id="mobile-nav"></div>
+      </div>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="brand">
+            <img class="brand-mark" src="src/assets/italki-icons/logo-italki-logomark.svg" alt="italki" />
+            <div class="brand-copy">
+              <p class="eyebrow">Research Ops</p>
+              <h1>Insight AI</h1>
+            </div>
+          </div>
+          <nav class="nav-list" id="desktop-nav"></nav>
+          <div class="workspace">
+            <div class="label">Presentation-ready overview for stakeholder storytelling.</div>
+            <div class="value">Use the flow to move from signal discovery to evidence review and then back into upload-driven insight generation.</div>
+          </div>
+        </aside>
+
+        <main class="main">
+          <header class="topbar">
+            <div class="topbar-copy">
+              <p class="eyebrow" id="topbar-eyebrow">AI Research Insight Assistant</p>
+              <h2 class="title" id="topbar-title">Dashboard</h2>
+            </div>
+            <div class="topbar-actions">
+              <button class="pill pill-light" id="topbar-secondary" style="border:0">View Library</button>
+              <button class="pill pill-dark" id="topbar-action" style="border:0">Add Research Source</button>
+            </div>
+          </header>
+
+          <div id="page-dashboard" class="page">
+            <section class="section">
+              <div class="dashboard-toolbar">
+                <label class="searchbox">
+                  <input id="dashboard-global-search" placeholder="Search interviews, personas, pain points, projects" />
+                  <span style="font-size:16px;color:#6f7890">⌕</span>
+                </label>
+                <button class="pill pill-dark" id="dashboard-add-source-btn" style="border:0;min-height:48px">Add Research Source</button>
+              </div>
+            </section>
+            <section class="hero-panel">
+              <div class="hero-copy">
+                <p class="hero-kicker">Turn scattered user evidence into</p>
+                <h3 class="hero-title">one dashboard for search, synthesis, and action.</h3>
+                <p class="hero-desc">Use mock interview, persona, pain point, and project data to move from raw source review into product-facing research decisions.</p>
+                <div class="hero-chips">
+                  <span class="pill pill-light">Interviews</span>
+                  <span class="pill pill-light">Personas</span>
+                  <span class="pill pill-light">AI Insights</span>
+                </div>
+              </div>
+              <div class="snapshot-card">
+                <p class="label-sm">Signal snapshot</p>
+                <p class="card-copy" style="margin:0;color:var(--heading)">Recent research clusters around progression clarity, trust in paid learning, and the gap between beginner tools and real-life usage.</p>
+                <div class="chips" style="margin-top:0">
+                  <span class="badge badge-blue">Loom + Confluence indexed</span>
+                  <span class="badge badge-mint">3 high-confidence insights</span>
+                </div>
+                <div class="mini-bars" aria-hidden="true">
+                  <span style="height:20px"></span>
+                  <span style="height:34px"></span>
+                  <span style="height:28px"></span>
+                  <span style="height:42px"></span>
+                </div>
+              </div>
+            </section>
+            <section class="metrics" id="dashboard-metrics"></section>
+            <section class="dashboard-grid-2">
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Recent Loom / Confluence Sources</h3>
+                <p class="panel-intro">Latest uploaded or indexed research sources available for synthesis and follow-up.</p>
+                <div class="source-list" id="recent-sources"></div>
+              </div>
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Persona Quick Access</h3>
+                <p class="panel-intro">Open a high-signal persona card to review goals, pain points, and interview-backed patterns.</p>
+                <div class="persona-quick-grid" id="persona-quick-access"></div>
+              </div>
+            </section>
+            <section class="dashboard-panels">
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Top Pain Points</h3>
+                <div class="bar-list" id="pain-bars"></div>
+              </div>
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Research by Team</h3>
+                <div class="team-list" id="team-list"></div>
+              </div>
+            </section>
+            <section class="dashboard-panels">
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Recent Insights</h3>
+                <div class="insight-list" id="recent-insights"></div>
+              </div>
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">User Segment Overview</h3>
+                <div class="segment-layout" id="segment-layout"></div>
+              </div>
+            </section>
+            <section class="dashboard-panels">
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Survey Snapshot</h3>
+                <div id="dashboard-survey"></div>
+              </div>
+              <div class="dashboard-panel">
+                <h3 class="card-title" style="margin-top:0">Active Survey Status</h3>
+                <div id="dashboard-survey-status"></div>
+              </div>
+            </section>
+          </div>
+
+          <div id="page-research" class="page hidden">
+            <section class="section hidden">
+              <h3 class="section-title" id="section-title">From Scattered Research to Connected Decisions</h3>
+              <p class="section-desc" id="section-desc"></p>
+            </section>
+            <section class="section">
+              <div class="toolbar">
+                <label class="searchbox">
+                  <input id="research-query" placeholder="Search notes, quotes, tags, themes" />
+                  <span style="font-size:16px;color:#6f7890">⌕</span>
+                </label>
+                <label class="field">
+                  <span>Type</span>
+                  <select id="research-pain-filter"></select>
+                </label>
+                <label class="field">
+                  <span>Segment</span>
+                  <select id="research-segment-filter"></select>
+                </label>
+                <label class="field">
+                  <span>Evidence</span>
+                  <select id="research-evidence-filter"></select>
+                </label>
+              </div>
+            </section>
+            <section class="research-layout">
+              <div class="research-list" id="research-grid"></div>
+              <div class="research-detail" id="research-detail"></div>
+            </section>
+            <div id="research-empty" class="empty hidden">
+              <p class="eyebrow">Filtered research</p>
+              <h3>No research notes matched</h3>
+              <p>Try clearing the Dashboard-applied pain point filter, removing the search query, or opening a broader signal from the Dashboard.</p>
+            </div>
+          </div>
+
+          <div id="page-profiles" class="page hidden">
+            <section class="section hidden">
+              <h3 class="section-title">Profile Search Connected to Evidence</h3>
+              <p class="section-desc" id="profiles-section-desc">Open a user directly from the research note modal, then review goals, motivations, pain points, and related evidence before opening the upload popup.</p>
+            </section>
+            <section class="stats-strip" id="profiles-stats"></section>
+            <section class="section">
+              <div class="profiles-toolbar">
+                <label class="searchbox">
+                  <input id="profile-query" placeholder="Search user, tag, motivation, pain point, behavior" />
+                </label>
+                <label class="field">
+                  <span>Language: </span>
+                  <select id="profile-language-filter"></select>
+                </label>
+                <label class="field">
+                  <span>Persona: </span>
+                  <select id="profile-persona-filter"></select>
+                </label>
+                <label class="field">
+                  <span>Churn risk: </span>
+                  <select id="profile-risk-filter"></select>
+                </label>
+                <label class="field">
+                  <span>Goal: </span>
+                  <select id="profile-goal-filter"></select>
+                </label>
+              </div>
+            </section>
+            <section class="profiles-grid" id="profiles-grid"></section>
+            <div id="profiles-empty" class="empty hidden">
+              <p class="eyebrow">Profile search</p>
+              <h3>No user profiles matched</h3>
+              <p>Try clearing one filter or search for a broader phrase such as exam, travel, AI, conversation, or business.</p>
+            </div>
+          </div>
+
+          <div id="page-survey" class="page hidden">
+            <section class="survey-layout">
+              <div class="survey-row">
+                <div class="survey-panel">
+                  <div class="survey-panel-head">
+                    <div>
+                      <h3 class="survey-panel-title">Survey Overview</h3>
+                      <p class="survey-panel-copy">Track the latest survey drafts, ownership, completion rate, send rate, and current rollout status from one dashboard.</p>
+                    </div>
+                    <span class="badge badge-cool">Mock delivery only</span>
+                  </div>
+                  <div id="survey-setup-summary" class="survey-setup-card"></div>
+                  <div id="survey-questions" class="survey-question-list"></div>
+                </div>
+                <div class="survey-panel">
+                  <h3 class="survey-panel-title">Team Ownership</h3>
+                  <p class="survey-panel-copy">See where active survey work is concentrated and how the current running survey is performing.</p>
+                  <div id="survey-segments" class="survey-segment-list"></div>
+                </div>
+              </div>
+
+              <div class="survey-row">
+                <div class="survey-panel">
+                  <h3 class="survey-panel-title">Survey Status</h3>
+                  <p class="survey-panel-copy">Current state of each survey, including draft, live, analysis, and completed work.</p>
+                  <div id="survey-results" class="survey-result-list"></div>
+                </div>
+                <div class="survey-spacer" aria-hidden="true"></div>
+              </div>
+            </section>
+          </div>
+
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="research-modal-backdrop">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 class="modal-title">Research Note Detail</h3>
+          <button class="modal-close" data-close="research">Close</button>
+        </div>
+        <div class="modal-body" id="research-modal-body"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="profile-modal-backdrop">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 class="modal-title">User Profile Detail</h3>
+          <button class="modal-close" data-close="profile">Close</button>
+        </div>
+        <div class="modal-body" id="profile-modal-body"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop upload-backdrop" id="upload-modal-backdrop">
+      <div class="upload-modal">
+        <div class="upload-shell">
+          <div class="upload-shell-head">
+            <div class="upload-shell-copy">
+              <p class="upload-shell-kicker">Inline workflow entry point</p>
+              <h3 class="upload-shell-title">Add Research Source</h3>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span class="upload-state-chip" id="upload-shell-state">Modal state</span>
+              <button class="btn-secondary" id="upload-close-btn">Close</button>
+            </div>
+          </div>
+
+          <div class="upload-form-card" id="upload-form-card">
+            <p class="upload-copy-kicker">Source intake</p>
+            <h4 class="upload-copy-title">Add a research source before running AI extraction</h4>
+
+            <div class="upload-grid">
+              <label class="upload-field">
+                <span class="field-label">Source URL</span>
+                <textarea class="textarea" id="upload-link"></textarea>
+              </label>
+
+              <div class="upload-form-grid">
+                <label class="upload-field">
+                  <span class="field-label">Source Type</span>
+                  <select class="upload-select" id="upload-type"></select>
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Research Project</span>
+                  <select class="upload-select" id="upload-team"></select>
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Title</span>
+                  <input class="input" id="upload-title" />
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Internal label</span>
+                  <input class="input" id="upload-language" />
+                </label>
+              </div>
+
+              <label class="upload-field">
+                <span class="field-label">Related Personas</span>
+                <div class="persona-multiselect" id="upload-personas"></div>
+              </label>
+
+              <label class="upload-field">
+                <span class="field-label">Notes</span>
+                <textarea class="textarea" id="upload-notes" style="min-height:96px"></textarea>
+              </div>
+            </div>
+
+            <div class="upload-footer">
+              <p class="upload-footnote">This demo uses mock AI extraction only. No backend call or real source parsing happens.</p>
+              <div class="upload-actions">
+                <button class="btn-secondary" id="upload-cancel-btn">Cancel</button>
+                <button class="btn-primary" id="analyze-btn">Analyze Source</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-processing-card hidden" id="upload-processing-card">
+            <div class="upload-processing-head">
+              <h4 class="card-title" style="font-size:24px;margin:0">AI processing</h4>
+              <span class="badge badge-cool" id="upload-state-badge">Waiting</span>
+            </div>
+            <div class="upload-status" id="upload-steps" style="margin-top:18px"></div>
+            <div id="upload-result-slot" style="margin-top:18px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop upload-backdrop" id="survey-modal-backdrop">
+      <div class="upload-modal">
+        <div class="upload-shell">
+          <div class="upload-shell-head">
+            <div class="upload-shell-copy">
+              <p class="upload-shell-kicker">Inline workflow entry point</p>
+              <h3 class="upload-shell-title">Create Survey</h3>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span class="upload-state-chip" id="survey-shell-state">Setup</span>
+              <button class="btn-secondary" id="survey-close-btn">Close</button>
+            </div>
+          </div>
+
+          <div class="upload-form-card" id="survey-form-card">
+            <p class="upload-copy-kicker">Survey setup</p>
+            <h4 class="upload-copy-title">Create Survey</h4>
+            <p class="survey-panel-copy" style="margin-top:12px">Set the objective, audience, research goal, language, and sample size. This demo uses local state only and does not call a backend or real API.</p>
+
+            <div class="upload-grid">
+              <label class="upload-field">
+                <span class="field-label">Survey objective</span>
+                <textarea class="textarea" id="survey-objective"></textarea>
+              </label>
+
+              <div class="upload-form-grid">
+                <label class="upload-field">
+                  <span class="field-label">Survey title</span>
+                  <input class="input" id="survey-title" />
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Target audience</span>
+                  <select class="upload-select" id="survey-audience"></select>
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Research goal</span>
+                  <select class="upload-select" id="survey-goal"></select>
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Language</span>
+                  <select class="upload-select" id="survey-language"></select>
+                </label>
+                <label class="upload-field">
+                  <span class="field-label">Estimated sample size</span>
+                  <input class="input" id="survey-sample-size" inputmode="numeric" />
+                </label>
+              </div>
+            </div>
+
+            <div class="upload-footer">
+              <p class="upload-footnote">Save Draft stores setup info only. Generate Survey uses local mock AI logic to create questions and answer choices automatically.</p>
+              <div class="upload-actions">
+                <button class="btn-secondary" id="survey-cancel-btn">Cancel</button>
+                <button class="btn-secondary" id="survey-save-btn">Save Draft</button>
+                <button class="btn-primary" id="survey-create-btn">Next step</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-processing-card hidden" id="survey-processing-card">
+            <div class="upload-processing-head">
+              <h4 class="card-title" style="font-size:24px;margin:0">AI generating survey</h4>
+              <span class="badge badge-blue" id="survey-generation-badge">Running</span>
+            </div>
+            <div class="upload-status" id="survey-generation-steps" style="margin-top:18px"></div>
+            <div class="skeleton" style="margin-top:18px">
+              <div class="sk lg"></div>
+              <div class="sk"></div>
+              <div class="sk"></div>
+              <div class="sk sm"></div>
+            </div>
+          </div>
+
+          <div class="upload-processing-card hidden" id="survey-preview-card">
+            <div class="upload-processing-head">
+              <h4 class="card-title" style="font-size:24px;margin:0">Generated survey preview</h4>
+              <span class="badge badge-mint">Preview ready</span>
+            </div>
+            <div id="survey-preview-body" style="margin-top:18px"></div>
+            <div class="survey-preview-actions">
+              <button class="btn-secondary" id="survey-preview-back-btn">Back</button>
+              <button class="btn-secondary" id="survey-preview-save-btn">Save Draft</button>
+              <button class="btn-primary" id="survey-preview-close-btn">Next step</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const teams = ["Product Research", "Growth", "Learning Experience", "AI Enablement"];
+      const uploadTypes = ["Loom", "Confluence"];
+      const uploadLanguages = ["Stakeholder shareout", "Synthesis note", "Interview review", "Journey audit"];
+      const researchProjectOptions = [
+        "First Lesson Conversion and Confidence",
+        "Exam Prep Path Clarity",
+        "Business Lesson Value Signals",
+        "AI-Assisted Learning Expectations",
+      ];
+      const surveyAudienceOptions = ["Trial users", "New learners", "Active learners", "Churned learners", "Business learners", "Exam takers"];
+      const surveyGoalOptions = ["Retention", "Conversion", "Tutor matching", "Learning motivation", "Pricing", "Lesson experience"];
+      const surveyGenerationSteps = [
+        "Interpreting the survey objective",
+        "Mapping target audience and research goal",
+        "Generating question set and answer choices",
+        "Preparing preview for review",
+      ];
+      const uploadSteps = [
+        "Fetching link content",
+        "Extracting summary",
+        "Mapping pain points and personas",
+        "Generating suggested insights",
+      ];
+
+      const segmentDefinitions = [
+        ["Culture Explorer", 3, "#99a6bb"],
+        ["AI Agent", 2, "#6d7fa3"],
+        ["Exam Taker", 4, "#356ae6"],
+        ["Country Mover", 3, "#d7dfeb"],
+        ["Business Learner", 4, "#49546b"],
+      ];
+
+      const painPointDefinitions = [
+        ["Content is too shallow for advanced learners", 76],
+        ["Lack of structured learning paths", 72],
+        ["Insufficient real-world scenarios", 68],
+        ["Group classes move at mismatched speeds", 62],
+        ["Limited speaking opportunities", 59],
+        ["Difficulty maintaining long-term consistency", 56],
+        ["Information overload when choosing teachers/courses", 54],
+        ["Business language and exam language are disconnected", 48],
+        ["AI translation reduces active language output", 44],
+        ["Course pricing often feels unjustified", 41],
+      ];
+
+      const behaviorPatterns = [
+        "Social-media-driven discovery",
+        "Multi-tool learning stacks",
+        "Fragmented learning habits",
+        "Goal evolution over time",
+        "Heavy reliance on gamification",
+        "Free-first purchasing behavior",
+        "Preference for authenticity",
+        "Stop-and-return learning cycles",
+      ];
+
+      const insightThemes = [
+        ["Practicality matters more than language knowledge", "Users are learning to achieve real-life outcomes, not language knowledge in isolation.", "7 linked notes"],
+        ["Lack of clear learning paths causes drop-off", "Many learners know why they learn but do not know what to do next.", "6 linked notes"],
+        ["Social media has become the new learning entry point", "Douyin, Xiaohongshu, and Bilibili are central discovery channels.", "5 linked notes"],
+        ["AI is changing expectations around language learning", "Users increasingly expect instant feedback, AI correction, and AI conversation practice.", "4 linked notes"],
+        ["Demand for authentic language environments is growing", "Users want real-world communication, not textbook exercises.", "6 linked notes"],
+      ];
+
+      const dashboardSourceItems = [
+        ["Trial lesson confidence review", "Loom", "Growth", "Growth Ops", "2h ago", 4],
+        ["Exam prep discovery synthesis", "Confluence", "Learning Experience", "Learning PM", "Today", 3],
+        ["Business learner tutor trust summary", "Loom", "Product Research", "Research Ops", "Yesterday", 2],
+      ];
+
+      const dashboardPersonaQuickAccess = [
+        ["New Explorer", "Interest-led beginner testing whether live learning feels approachable enough to continue.", 6, "Beginner confidence", "Start with less pressure"],
+        ["New Mover", "Relocation-driven learner who needs immediate speaking readiness for daily life and paperwork.", 5, "Real-life readiness", "Speak after landing"],
+        ["Business Learner", "Professionals optimizing study time for meetings, clients, and career-facing credibility.", 7, "Workplace relevance", "Improve practical ROI"],
+        ["Exam Taker", "Outcome-driven learner prioritizing structured prep, score clarity, and measurable milestones.", 8, "Path clarity", "Reach target score"],
+      ];
+
+      const baseSurveys = [
+        {
+          id: "survey_01",
+          title: "Trial-to-first-lesson conversion blockers",
+          team: "Growth",
+          owner: "Growth Ops",
+          audienceSize: 120,
+          questions: 5,
+          completionRate: 64,
+          sendRate: 91,
+          responses: 77,
+          status: "Live",
+          segment: "Exam Taker",
+          updatedAt: "Updated 2h ago",
+        },
+        {
+          id: "survey_02",
+          title: "Tutor trust signals for first booking",
+          team: "Product Research",
+          owner: "Research Ops",
+          audienceSize: 180,
+          questions: 7,
+          completionRate: 58,
+          sendRate: 88,
+          responses: 104,
+          status: "Analysis",
+          segment: "Culture Explorer",
+          updatedAt: "Updated today",
+        },
+        {
+          id: "survey_03",
+          title: "Business English lesson relevance",
+          team: "Learning Experience",
+          owner: "Learning PM",
+          audienceSize: 95,
+          questions: 5,
+          completionRate: 71,
+          sendRate: 84,
+          responses: 67,
+          status: "Completed",
+          segment: "Business Learner",
+          updatedAt: "Updated yesterday",
+        },
+        {
+          id: "survey_04",
+          title: "AI-assisted learning expectation check",
+          team: "AI Enablement",
+          owner: "AI Research",
+          audienceSize: 150,
+          questions: 6,
+          completionRate: 46,
+          sendRate: 79,
+          responses: 69,
+          status: "Draft",
+          segment: "AI Agent",
+          updatedAt: "Updated today",
+        },
+      ];
+
+      const profiles = [
+        {
+          id: "user_01", alias: "Business English Student", initial: "B", avatarTone: "avatar-green", gender: "Female",
+          languages: ["English", "Japanese"], level: "University major", goal: "Employment in foreign companies, business communication, CET-4/6 and IELTS certifications", goalGroup: "Career",
+          motivations: ["Career growth", "Business communication", "Certifications"],
+          painPoints: ["Business language and exam language are disconnected", "Limited speaking opportunities"],
+          behaviors: ["Multi-tool learning stacks", "Values vocabulary and speaking skills"],
+          personas: ["Business Learner", "Exam Taker"], churnRisk: "Medium", confidence: 87,
+          tags: ["Career", "Certifications"], purpose: "Build practical business communication for future employment.", motivation: "Become more confident in workplace English and certification prep.", painPoint: "Needs efficient practice that connects vocabulary, speaking, and business use.", footer: "Tools: BuBeiDanCi · Daily English Listening · Duolingo", notes: "3 notes →",
+        },
+        {
+          id: "user_02", alias: "French-for-Business Planner", initial: "F", avatarTone: "avatar-purple", gender: "Male",
+          languages: ["French"], level: "Beginner", goal: "Future business communication in African infrastructure projects", goalGroup: "Career",
+          motivations: ["Overseas infrastructure work", "Professional vocabulary", "Flexible learning"],
+          painPoints: ["Insufficient real-world scenarios", "Difficulty maintaining long-term consistency"],
+          behaviors: ["Fragmented learning habits", "Free-first purchasing behavior"],
+          personas: ["Business Learner"], churnRisk: "Medium", confidence: 82,
+          tags: ["Business French", "Flexible"], purpose: "Prepare French for future overseas infrastructure projects.", motivation: "Use limited free time to build professional vocabulary.", painPoint: "Generic beginner content does not cover business scenarios.", footer: "Tools: Duolingo · Douyin courses", notes: "2 notes →",
+        },
+        {
+          id: "user_03", alias: "Academic IELTS Seeker", initial: "I", avatarTone: "avatar-blue", gender: "Female",
+          languages: ["English"], level: "CET-6 pass", goal: "IELTS 6.5+ for PhD application and academic reading", goalGroup: "Exam",
+          motivations: ["PhD application", "SCI reading", "Academic competitiveness"],
+          painPoints: ["Lack of structured learning paths", "Information overload when choosing teachers/courses"],
+          behaviors: ["Social-media-driven discovery", "Willing to pay when outcomes are visible"],
+          personas: ["Exam Taker"], churnRisk: "High", confidence: 91,
+          tags: ["IELTS", "Academic"], purpose: "Prepare for IELTS and academic English requirements.", motivation: "Support PhD application and research competitiveness.", painPoint: "Needs structured test strategy instead of scattered course advice.", footer: "Tools: IELTS apps · Xiaohongshu · Bilibili", notes: "3 notes →",
+        },
+        {
+          id: "user_04", alias: "Anime-driven Japanese Learner", initial: "A", avatarTone: "avatar-amber", gender: "Male",
+          languages: ["Japanese"], level: "Beginner", goal: "Understand anime and original Japanese content", goalGroup: "Interest",
+          motivations: ["Anime", "Original media", "Fun learning"],
+          painPoints: ["Content is too shallow for advanced learners", "Insufficient real-world scenarios"],
+          behaviors: ["Heavy reliance on gamification", "Fragmented learning habits"],
+          personas: ["Culture Explorer"], churnRisk: "Medium", confidence: 84,
+          tags: ["Anime", "Gamified"], purpose: "Understand anime, songs, and simple daily expressions.", motivation: "Stay close to the original culture and media.", painPoint: "Beginner apps are fun but do not support deeper progression.", footer: "Tools: Duolingo", notes: "2 notes →",
+        },
+        {
+          id: "user_05", alias: "JLPT Intensive Learner", initial: "J", avatarTone: "avatar-blue", gender: "Female",
+          languages: ["Japanese"], level: "N5-N3", goal: "JLPT N2 before Japanese language school", goalGroup: "Study abroad",
+          motivations: ["Study abroad", "Placement level", "Exam pass"],
+          painPoints: ["Lack of structured learning paths", "Information overload when choosing teachers/courses"],
+          behaviors: ["Social-media-driven discovery", "Multi-tool learning stacks"],
+          personas: ["Exam Taker", "Country Mover"], churnRisk: "High", confidence: 93,
+          tags: ["JLPT N2", "Study abroad"], purpose: "Prepare for language school placement and academic life in Japan.", motivation: "Pass exam milestones with a clear prep path.", painPoint: "Research and answer explanations are scattered across apps and Bilibili.", footer: "Tools: ShiRi · Shangpin Japanese · Bilibili", notes: "4 notes →",
+        },
+        {
+          id: "user_06", alias: "Immigration Business Learner", initial: "M", avatarTone: "avatar-green", gender: "Female",
+          languages: ["English"], level: "Advanced non-native", goal: "Immigration planning and native-level business communication", goalGroup: "Migration",
+          motivations: ["Immigration", "Business communication", "Native-like expression"],
+          painPoints: ["Insufficient real-world scenarios", "Information overload when choosing teachers/courses"],
+          behaviors: ["Social-media-driven discovery", "Preference for authenticity"],
+          personas: ["Business Learner", "Country Mover"], churnRisk: "Medium", confidence: 88,
+          tags: ["Migration", "Business English"], purpose: "Prepare for overseas work and migration communication.", motivation: "Sound natural and credible in business contexts.", painPoint: "General English content lacks native-like workplace relevance.", footer: "Tools: Xiaohongshu · WeChat accounts · Duolingo", notes: "3 notes →",
+        },
+        {
+          id: "user_07", alias: "Cross-border Seller", initial: "C", avatarTone: "avatar-amber", gender: "Male",
+          languages: ["English"], level: "Beginner", goal: "Understand product information, short videos, and overseas platform rules", goalGroup: "Career",
+          motivations: ["Cross-border commerce", "Product selection", "Operational efficiency"],
+          painPoints: ["Insufficient real-world scenarios", "Business language and exam language are disconnected"],
+          behaviors: ["Social-media-driven discovery", "Free-first purchasing behavior"],
+          personas: ["Business Learner"], churnRisk: "Medium", confidence: 81,
+          tags: ["E-commerce", "Practical"], purpose: "Use English for product research and platform operations.", motivation: "Improve business efficiency without chasing certification.", painPoint: "Needs high-frequency business vocabulary, not textbook English.", footer: "Tools: Duolingo · Douyin English influencers", notes: "2 notes →",
+        },
+        {
+          id: "user_08", alias: "Local Survival Learner", initial: "L", avatarTone: "avatar-green", gender: "Male",
+          languages: ["German"], level: "A1-A2", goal: "Local communication and business operations in Germany", goalGroup: "Migration",
+          motivations: ["Local survival", "Client communication", "Integration"],
+          painPoints: ["Group classes move at mismatched speeds", "Limited speaking opportunities"],
+          behaviors: ["Preference for authenticity", "Goal evolution over time"],
+          personas: ["Country Mover"], churnRisk: "High", confidence: 90,
+          tags: ["Daily life", "Speaking"], purpose: "Handle local business and daily conversations smoothly.", motivation: "Integrate faster in a new environment.", painPoint: "Group class pacing does not fit real needs and leaves little speaking time.", footer: "Tools: Duolingo · offline classes", notes: "3 notes →",
+        },
+        {
+          id: "user_09", alias: "Competitive Polyglot", initial: "P", avatarTone: "avatar-purple", gender: "Female",
+          languages: ["Russian", "French"], level: "B1-B2", goal: "Improve employability and obtain B2 / DELF certifications", goalGroup: "Exam",
+          motivations: ["Career competitiveness", "Certifications", "Travel"],
+          painPoints: ["Lack of structured learning paths", "Difficulty maintaining long-term consistency"],
+          behaviors: ["Stop-and-return learning cycles", "Multi-tool learning stacks"],
+          personas: ["Exam Taker", "Business Learner"], churnRisk: "Medium", confidence: 86,
+          tags: ["Polyglot", "Exam prep"], purpose: "Advance multiple languages for credentials and employability.", motivation: "Use certifications to create career options.", painPoint: "Complex grammar and recorded courses make consistency difficult.", footer: "Tools: Hujiang · MOOCs · Duolingo", notes: "3 notes →",
+        },
+        {
+          id: "user_10", alias: "Japanese Academic Applicant", initial: "D", avatarTone: "avatar-blue", gender: "Female",
+          languages: ["Japanese"], level: "N2", goal: "Japanese PhD admission, interviews, and academic materials", goalGroup: "Study abroad",
+          motivations: ["PhD application", "Academic writing", "Interview readiness"],
+          painPoints: ["Lack of structured learning paths", "Limited speaking opportunities"],
+          behaviors: ["Stop-and-return learning cycles", "Preference for authenticity"],
+          personas: ["Exam Taker", "Country Mover"], churnRisk: "High", confidence: 89,
+          tags: ["PhD Japan", "Interview"], purpose: "Prepare academic Japanese materials and interview responses.", motivation: "Restart learning with a concrete school application goal.", painPoint: "Needs academic Japanese support beyond general exam content.", footer: "Tools: Offline classes · university courses", notes: "2 notes →",
+        },
+        {
+          id: "user_11", alias: "European Relocation Teacher", initial: "E", avatarTone: "avatar-green", gender: "Female",
+          languages: ["Spanish", "English", "Portuguese"], level: "Intermediate", goal: "Daily-life integration after relocation in Europe", goalGroup: "Migration",
+          motivations: ["Daily integration", "Regional relevance", "Authentic communication"],
+          painPoints: ["Insufficient real-world scenarios", "Limited speaking opportunities"],
+          behaviors: ["Preference for authenticity", "Free-first purchasing behavior"],
+          personas: ["Country Mover", "Culture Explorer"], churnRisk: "Low", confidence: 78,
+          tags: ["Relocation", "Authentic"], purpose: "Navigate local life with regionally relevant language.", motivation: "Communicate naturally across accents and local usage.", painPoint: "Standard lessons miss accent and regional context.", footer: "Tools: Teachers · online platforms", notes: "2 notes →",
+        },
+        {
+          id: "user_12", alias: "Casual Duolingo User", initial: "D", avatarTone: "avatar-amber", gender: "Male",
+          languages: ["English", "Japanese", "French"], level: "Beginner", goal: "Entertainment and personal interest across multiple languages", goalGroup: "Interest",
+          motivations: ["Entertainment", "Streaks", "Personal curiosity"],
+          painPoints: ["Content is too shallow for advanced learners", "Difficulty maintaining long-term consistency"],
+          behaviors: ["Heavy reliance on gamification", "Stop-and-return learning cycles"],
+          personas: ["Culture Explorer"], churnRisk: "Medium", confidence: 80,
+          tags: ["Casual", "Streaks"], purpose: "Explore languages in a low-pressure, enjoyable way.", motivation: "Keep learning fun through streaks and daily check-ins.", painPoint: "Gamified content supports entry but not long-term progression.", footer: "Tools: Duolingo", notes: "2 notes →",
+        },
+        {
+          id: "user_13", alias: "AI-assisted Learner", initial: "A", avatarTone: "avatar-purple", gender: "Female",
+          languages: ["English", "Japanese"], level: "Intermediate", goal: "Use AI and translation tools to improve learning efficiency", goalGroup: "AI-assisted",
+          motivations: ["Efficiency", "Instant correction", "Low-friction practice"],
+          painPoints: ["AI translation reduces active language output", "Lack of structured learning paths"],
+          behaviors: ["Multi-tool learning stacks", "Uses AI for instant feedback"],
+          personas: ["AI Agent"], churnRisk: "Low", confidence: 85,
+          tags: ["AI feedback", "Translation"], purpose: "Resolve grammar and expression questions quickly with AI support.", motivation: "Reduce friction and save study time.", painPoint: "AI translation can replace active output instead of strengthening it.", footer: "Tools: Translation apps · AI tools", notes: "3 notes →",
+        },
+        {
+          id: "user_14", alias: "Structured Self-learner", initial: "S", avatarTone: "avatar-blue", gender: "Female",
+          languages: ["English", "Japanese", "French"], level: "Beginner-Intermediate", goal: "Build a systematic path instead of fragmented learning", goalGroup: "Exam",
+          motivations: ["Clear roadmap", "Progress visibility", "Efficiency"],
+          painPoints: ["Lack of structured learning paths", "Information overload when choosing teachers/courses"],
+          behaviors: ["Multi-tool learning stacks", "Stop-and-return learning cycles"],
+          personas: ["AI Agent", "Exam Taker"], churnRisk: "High", confidence: 92,
+          tags: ["Self-study", "Path clarity"], purpose: "Find a systematic path better than fragmented content.", motivation: "Study more efficiently with clear progress visibility.", painPoint: "Too many resources and low accountability make progress hard to sustain.", footer: "Tools: Bilibili · MOOCs · recorded courses", notes: "4 notes →",
+        },
+      ];
+
+      const baseLibraryItems = [
+        { id: "note_01", title: "Future opportunities drive most language-learning decisions", type: "Interview", team: "Product Research", language: "Mixed", summary: "Learners connect language study to employment, immigration, overseas education, and international business rather than abstract interest alone.", tags: ["life goals", "career", "migration"], painPoints: ["Insufficient real-world scenarios"], personas: ["Business Learner", "Country Mover"], insights: ["Practicality matters more than language knowledge"], linkedUserIds: ["user_01", "user_06", "user_08"], signal: "High confidence", evidence: "9 interviews" },
+        { id: "note_02", title: "Interest is a strong entry point but practical goals sustain learning", type: "Interview", team: "Learning Experience", language: "Mixed", summary: "Anime, K-culture, travel, and entertainment often trigger learning, but retention improves when learners later connect study to exams, career, or relocation.", tags: ["culture entry", "goal evolution", "retention"], painPoints: ["Difficulty maintaining long-term consistency"], personas: ["Culture Explorer", "Exam Taker"], insights: ["Practicality matters more than language knowledge"], linkedUserIds: ["user_04", "user_12"], signal: "Medium confidence", evidence: "6 interviews" },
+        { id: "note_03", title: "Duolingo is perceived as useful for entry but weak for progression", type: "Interview", team: "Learning Experience", language: "Mixed", summary: "Users describe Duolingo as good for habit formation and beginner vocabulary, but insufficient for advanced goals, speaking, exams, and real-world use.", tags: ["Duolingo", "progression gap", "beginner"], painPoints: ["Content is too shallow for advanced learners"], personas: ["Culture Explorer", "Exam Taker"], insights: ["Lack of clear learning paths causes drop-off"], linkedUserIds: ["user_04", "user_12", "user_14"], signal: "High confidence", evidence: "8 interviews" },
+        { id: "note_04", title: "Professionals prefer flexible and fragmented learning", type: "Interview", team: "Growth", language: "Mixed", summary: "Working learners prefer short, flexible sessions because long courses and fixed schedules are hard to sustain alongside work.", tags: ["15-30 minutes", "flexible learning", "working adults"], painPoints: ["Difficulty maintaining long-term consistency"], personas: ["Business Learner"], insights: ["Lack of clear learning paths causes drop-off"], linkedUserIds: ["user_02", "user_07"], signal: "Medium confidence", evidence: "5 interviews" },
+        { id: "note_05", title: "Xiaohongshu, Douyin, and Bilibili are major discovery channels", type: "Interview", team: "Growth", language: "Chinese", summary: "Learners search social platforms for app recommendations, exam strategies, teacher reviews, and learning resources before committing to a product.", tags: ["social media", "Xiaohongshu", "Bilibili"], painPoints: ["Information overload when choosing teachers/courses"], personas: ["Exam Taker", "AI Agent"], insights: ["Social media has become the new learning entry point"], linkedUserIds: ["user_03", "user_05", "user_14"], signal: "High confidence", evidence: "7 interviews" },
+        { id: "note_06", title: "Peer recommendations and authentic reviews shape trust", type: "Usability Test", team: "Growth", language: "Mixed", summary: "Users rely on ratings, comments, teacher background, pricing, and authentic peer feedback when selecting teachers or courses.", tags: ["reviews", "teacher trust", "pricing"], painPoints: ["Information overload when choosing teachers/courses", "Course pricing often feels unjustified"], personas: ["Culture Explorer", "Business Learner"], insights: ["Demand for authentic language environments is growing"], linkedUserIds: ["user_06", "user_11"], signal: "High confidence", evidence: "6 sessions" },
+        { id: "note_07", title: "Learners want real-life language instead of textbook sentences", type: "Interview", team: "Learning Experience", language: "Mixed", summary: "Users repeatedly ask for language they can use in daily life, business, exams, relocation, and real conversations.", tags: ["real-life language", "authenticity", "speaking"], painPoints: ["Insufficient real-world scenarios"], personas: ["Country Mover", "Business Learner"], insights: ["Demand for authentic language environments is growing"], linkedUserIds: ["user_02", "user_06", "user_08", "user_11"], signal: "High confidence", evidence: "10 interviews" },
+        { id: "note_08", title: "Group classes create pace mismatch and limited speaking time", type: "Interview", team: "Product Research", language: "German", summary: "Users in offline or group classes feel frustrated when mixed levels slow down the class and reduce personalized speaking practice.", tags: ["group classes", "pace mismatch", "speaking"], painPoints: ["Group classes move at mismatched speeds", "Limited speaking opportunities"], personas: ["Country Mover"], insights: ["Demand for authentic language environments is growing"], linkedUserIds: ["user_08"], signal: "High confidence", evidence: "4 interviews" },
+        { id: "note_09", title: "Learners want structured pathways and level clarity", type: "Interview", team: "Learning Experience", language: "Mixed", summary: "Self-directed learners want to know their current level, what to learn next, and how each activity contributes to progress.", tags: ["roadmap", "level clarity", "progress"], painPoints: ["Lack of structured learning paths"], personas: ["Exam Taker", "AI Agent"], insights: ["Lack of clear learning paths causes drop-off"], linkedUserIds: ["user_03", "user_09", "user_14"], signal: "High confidence", evidence: "8 interviews" },
+        { id: "note_10", title: "AI tools are replacing dictionaries and some teacher functions", type: "Interview", team: "AI Enablement", language: "Mixed", summary: "Learners use AI and translation tools for grammar explanation, vocabulary organization, correction, and instant feedback.", tags: ["AI tools", "translation", "instant feedback"], painPoints: ["AI translation reduces active language output"], personas: ["AI Agent"], insights: ["AI is changing expectations around language learning"], linkedUserIds: ["user_13", "user_14"], signal: "Medium confidence", evidence: "5 interviews" },
+        { id: "note_11", title: "Practical communication outweighs theoretical language knowledge", type: "Interview", team: "Product Research", language: "Mixed", summary: "Learners prioritize speaking, workplace tasks, exams, and survival scenarios over abstract grammar knowledge.", tags: ["practical communication", "outcomes", "speaking"], painPoints: ["Insufficient real-world scenarios"], personas: ["Business Learner", "Country Mover"], insights: ["Practicality matters more than language knowledge"], linkedUserIds: ["user_01", "user_07", "user_10"], signal: "High confidence", evidence: "9 interviews" },
+        { id: "note_12", title: "Users pay when value and outcomes are visible", type: "Interview", team: "Growth", language: "Mixed", summary: "Learners are open to payment for test results, clear speaking improvement, or business outcomes, but resist vague membership benefits.", tags: ["payment", "visible outcomes", "value"], painPoints: ["Course pricing often feels unjustified"], personas: ["Exam Taker", "Business Learner"], insights: ["Practicality matters more than language knowledge"], linkedUserIds: ["user_03", "user_05", "user_07"], signal: "Medium confidence", evidence: "6 interviews" },
+        { id: "note_13", title: "Stop-and-return learning cycles are common", type: "Interview", team: "Learning Experience", language: "Mixed", summary: "Many learners pause after intense study periods and return when a new goal appears, such as exams, relocation, or work needs.", tags: ["learning cycles", "retention", "motivation"], painPoints: ["Difficulty maintaining long-term consistency"], personas: ["Culture Explorer", "Exam Taker"], insights: ["Lack of clear learning paths causes drop-off"], linkedUserIds: ["user_09", "user_10", "user_12"], signal: "Medium confidence", evidence: "5 interviews" },
+        { id: "note_14", title: "Learners combine apps, courses, social media, and AI tools", type: "Interview", team: "AI Enablement", language: "Mixed", summary: "A single learner journey often includes apps, online courses, Bilibili or Xiaohongshu searches, teacher reviews, and AI support.", tags: ["multi-tool stack", "AI", "social discovery"], painPoints: ["Information overload when choosing teachers/courses"], personas: ["AI Agent", "Exam Taker"], insights: ["AI is changing expectations around language learning", "Social media has become the new learning entry point"], linkedUserIds: ["user_05", "user_13", "user_14"], signal: "High confidence", evidence: "8 interviews" },
+      ];
+
+      const researchLibraryCards = baseLibraryItems.map(item => ({
+        id: item.id,
+        title: item.title,
+        summary: item.summary,
+        segment: item.personas[0],
+        tags: item.tags.slice(0, 2),
+        type: item.type,
+        evidenceLevel: item.signal.includes("High") ? "High" : "Medium",
+        language: item.language,
+      }));
+
+      const researchDetailContent = {
+        eyebrow: "Selected Research",
+        title: "Learners combine apps, courses, social media, and AI tools",
+        summary: "Interview evidence shows that learners rarely use one product alone. They move between apps, social platforms, recorded courses, teachers, and AI tools depending on the job-to-be-done.",
+        theme: "Theme · AI is changing expectations around language learning",
+        painPoints: "Pain points · information overload · unclear paths · active output risk",
+        linkedUsers: "AI-assisted Learner\nStructured Self-learner\nJLPT Intensive Learner",
+        strengthTitle: "High confidence",
+        strengthMeta: "8 linked interviews · 3 personas · 2 themes",
+        highlights: [
+          ["Social platforms are used to compare tools before payment.", "Directly linked to social-media-driven discovery", ""],
+          ["AI is used for grammar explanations, correction, and instant feedback.", "Directly linked to multi-tool learning stacks", ""],
+          ["Too many tools can increase decision friction without a clear pathway.", "Directly linked to information overload", "warm"],
+        ],
+      };
+
+      const avatarTones = ["avatar-blue", "avatar-amber", "avatar-green", "avatar-purple"];
+      const profileDirectoryCards = profiles.map((profile, index) => ({
+        id: profile.id,
+        initial: profile.initial,
+        avatarTone: profile.avatarTone || avatarTones[index % avatarTones.length],
+        name: profile.alias,
+        risk: profile.churnRisk,
+        gender: profile.gender,
+        language: profile.languages.join(" / "),
+        languages: profile.languages,
+        persona: profile.personas[0],
+        personas: profile.personas,
+        goalGroup: profile.goalGroup,
+        tags: profile.tags,
+        purpose: profile.purpose,
+        motivation: profile.motivation,
+        painPoint: profile.painPoint,
+        footer: profile.footer,
+        notes: profile.notes,
+      }));
+
+      const state = {
+        route: "dashboard",
+        researchQuery: "",
+        researchPainFilter: "All types",
+        researchSegmentFilter: "All segments",
+        researchEvidenceFilter: "All evidence",
+        profileQuery: "",
+        profileLanguageFilter: "All languages",
+        profilePersonaFilter: "All personas",
+        profileRiskFilter: "All risks",
+        profileGoalFilter: "All goals",
+        showAllInsights: false,
+        showAllResearchCards: false,
+        surveyGenerated: false,
+        surveyModalOpen: false,
+        selectedNoteId: null,
+        selectedProfileId: null,
+        uploadOpen: false,
+        upload: {
+          link: "https://research.local/loom/trial-user-second-lesson-dropoff",
+          title: "Trial user second-lesson hesitation review",
+          team: "First Lesson Conversion and Confidence",
+          type: "Loom",
+          language: "Stakeholder shareout",
+          personas: ["New Explorer", "Exam Taker"],
+          notes: "Capture hesitation before second booking and compare confidence blockers across early learners.",
+          status: "idle",
+          step: 0,
+          result: null,
+          timers: [],
+        },
+        libraryItems: [...baseLibraryItems],
+        generatedCount: 0,
+        survey: {
+          objective: "Understand why trial users drop before booking their first lesson and what would increase survey response and conversion confidence.",
+          title: "Trial-to-first-lesson confidence survey",
+          audience: "Trial users",
+          goal: "Conversion",
+          language: "English",
+          sampleSize: "120",
+          generationStatus: "idle",
+          generationStep: 0,
+          generationTimers: [],
+          sendStep: 0,
+          sendTimers: [],
+          preview: null,
+          emailDraftCreated: false,
+          emailSendStatus: "idle",
+          emailSimulationMessage: "",
+        },
+        surveys: [...baseSurveys],
+      };
+
+      const navIcons = {
+        dashboard: "src/assets/italki-icons/dashboard.svg",
+        research: "src/assets/italki-icons/file.svg",
+        profiles: "src/assets/italki-icons/search-list.svg",
+        survey: "src/assets/italki-icons/tips.svg",
+      };
+
+      const els = {};
+      [
+        "desktop-nav","mobile-nav","topbar-eyebrow","topbar-title","topbar-action","section-title","section-desc",
+        "dashboard-metrics","pain-bars","team-list","recent-insights","segment-layout","dashboard-survey","dashboard-survey-status","recent-sources","persona-quick-access","dashboard-global-search","dashboard-add-source-btn",
+        "page-dashboard","page-research","page-profiles","research-grid","research-empty",
+        "research-query","research-pain-filter","research-segment-filter","research-evidence-filter","research-detail",
+        "profiles-stats","profiles-grid","profiles-empty","profile-query","profile-language-filter","profile-persona-filter","profile-risk-filter","profile-goal-filter",
+        "page-survey","survey-objective","survey-title","survey-audience","survey-goal","survey-language","survey-sample-size","survey-form-card","survey-processing-card","survey-generation-badge","survey-generation-steps","survey-preview-card","survey-preview-body","survey-preview-back-btn","survey-preview-save-btn","survey-preview-close-btn","survey-shell-state","survey-questions","survey-segments","survey-email","survey-results","survey-setup-summary",
+        "research-modal-backdrop","research-modal-body","profile-modal-backdrop","profile-modal-body","upload-modal-backdrop",
+        "survey-modal-backdrop","survey-close-btn","survey-cancel-btn","survey-save-btn","survey-create-btn",
+        "topbar-secondary","upload-close-btn","upload-cancel-btn","upload-link","upload-title","upload-team","upload-type",
+        "upload-language","upload-personas","upload-notes","analyze-btn","upload-state-badge","upload-steps","upload-result-slot","upload-form-card",
+        "upload-processing-card","upload-shell-state"
+      ].forEach(id => els[id] = document.getElementById(id));
+
+      function badge(label, tone = "sand") {
+        return `<span class="badge badge-${tone}">${label}</span>`;
+      }
+
+      function cardMetric(metric, updated) {
+        return `
+          <article class="card">
+            <div class="card-head">
+              <p class="metric-label" style="${metric.tone === "warm" ? "color:#FF4438" : metric.tone === "highlight" ? "color:#f4b400" : ""}">${metric.label}</p>
+              ${updated ? badge("Updated", "mint") : ""}
+            </div>
+            <div class="metric-value">${metric.value}</div>
+            <div class="metric-desc">${metric.description}</div>
+          </article>
+        `;
+      }
+
+      function navigate(route) {
+        state.route = route;
+        if (route !== "research") state.selectedNoteId = null;
+        if (route !== "profiles") state.selectedProfileId = null;
+        render();
+      }
+
+      function resetUploadView() {
+        clearUploadTimers();
+        state.upload.status = "idle";
+        state.upload.step = 0;
+        state.upload.result = null;
+      }
+
+      function openUploadModal() {
+        resetUploadView();
+        state.uploadOpen = true;
+        state.selectedNoteId = null;
+        state.selectedProfileId = null;
+        render();
+      }
+
+      function closeUploadModal() {
+        state.uploadOpen = false;
+        render();
+      }
+
+      function getMetrics() {
+        return [
+          {
+            label: "Total Interviews",
+            value: state.libraryItems.length,
+            description: "Indexed across recent research sources",
+          },
+          {
+            label: "Total Personas",
+            value: 5,
+            description: "Core learner segments tracked",
+          },
+          {
+            label: "Pain Points",
+            value: painPointDefinitions.length,
+            description: "Recurring friction themes identified",
+            tone: "warm",
+          },
+          {
+            label: "Research Projects",
+            value: 4,
+            description: "Active or recent synthesis streams",
+            tone: "highlight",
+          },
+        ];
+      }
+
+      function getVisibleResearch() {
+        return state.libraryItems.filter(item => {
+          const query = state.researchQuery.trim().toLowerCase();
+          const queryMatch = !query || [item.title, item.summary, ...item.tags, ...item.personas].join(" ").toLowerCase().includes(query);
+          const typeMatch = state.researchPainFilter === "All types" || item.type === state.researchPainFilter;
+          return queryMatch && typeMatch;
+        });
+      }
+
+      function getVisibleProfiles() {
+        return profiles.filter(profile => {
+          const query = state.profileQuery.trim().toLowerCase();
+          const haystack = [
+            profile.alias, profile.goal, profile.level, ...profile.languages, ...profile.motivations, ...profile.painPoints, ...profile.behaviors, ...profile.personas
+          ].join(" ").toLowerCase();
+          const queryMatch = !query || haystack.includes(query);
+          const langMatch = state.profileLanguageFilter === "All languages" || profile.languages.includes(state.profileLanguageFilter);
+          const personaMatch = state.profilePersonaFilter === "All personas" || profile.personas.includes(state.profilePersonaFilter);
+          return queryMatch && langMatch && personaMatch;
+        });
+      }
+
+      function openResearchModal(id) {
+        state.selectedNoteId = id;
+        renderModals();
+      }
+
+      function openProfileModal(id) {
+        state.selectedProfileId = id;
+        renderModals();
+      }
+
+      function closeModals() {
+        state.selectedNoteId = null;
+        state.selectedProfileId = null;
+        state.surveyModalOpen = false;
+        renderModals();
+      }
+
+      function goToFilteredResearch(painPoint) {
+        state.researchPainFilter = "All types";
+        state.researchQuery = painPoint;
+        navigate("research");
+      }
+
+      function clearUploadTimers() {
+        state.upload.timers.forEach(timer => clearTimeout(timer));
+        state.upload.timers = [];
+      }
+
+      function startAnalyze() {
+        if (!state.upload.link.trim()) return;
+        clearUploadTimers();
+        state.upload.status = "loading";
+        state.upload.step = 0;
+        state.upload.result = null;
+        render();
+
+        uploadSteps.forEach((_, index) => {
+          const timer = setTimeout(() => {
+            state.upload.step = index + 1;
+            render();
+            if (index === uploadSteps.length - 1) {
+              state.upload.result = {
+                summary: `${state.upload.type} source "${state.upload.title || "Untitled source"}" suggests that early learners hesitate when the next step feels too evaluative, unclear, or higher cost than expected.`,
+                keywords: ["trial conversion", "lesson confidence", "trust signals", "decision friction"],
+                detectedPersona: state.upload.personas[0] || "New Explorer",
+                painPoints: ["Low trust in teacher selection and pricing", "First live lesson confidence is too fragile"],
+                quotes: [
+                  "I wanted one clearer reason to book again instead of comparing everything on my own.",
+                  "The jump from trying the product to committing money still feels too sudden."
+                ],
+                journeyStage: "Trial -> First Lesson -> Continuation",
+              };
+              state.upload.status = "done";
+              render();
+            }
+          }, 420 * (index + 1));
+          state.upload.timers.push(timer);
+        });
+      }
+
+      function renderNav() {
+        const navHtml = [
+          { key: "dashboard", label: "Dashboard" },
+          { key: "research", label: "Research Library" },
+          { key: "profiles", label: "Profiles Search" },
+          { key: "survey", label: "Survey Assistant" },
+        ].map(item => `
+          <button class="nav-btn ${state.route === item.key ? "active" : ""}" data-route="${item.key}">
+            <img class="nav-icon" src="${navIcons[item.key]}" alt="" />
+            ${item.label}
+          </button>
+        `).join("");
+
+        els["desktop-nav"].innerHTML = navHtml;
+        els["mobile-nav"].innerHTML = navHtml;
+        document.querySelectorAll("[data-route]").forEach(btn => {
+          btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
+        });
+      }
+
+      function renderDashboard() {
+        const metrics = getMetrics();
+        els["dashboard-metrics"].innerHTML = metrics.map(metric => cardMetric(metric, false)).join("");
+        els["recent-sources"].innerHTML = dashboardSourceItems.map(([title, sourceType, team, owner, updatedAt, noteCount]) => `
+          <article class="source-item">
+            <div class="source-head">
+              <div>
+                <p class="source-title">${title}</p>
+                <p class="source-meta">${sourceType} · ${team} · ${owner}</p>
+              </div>
+              ${badge(sourceType, sourceType === "Loom" ? "blue" : "cool")}
+            </div>
+            <p class="source-meta">Updated ${updatedAt} · ${noteCount} linked interview notes</p>
+          </article>
+        `).join("");
+        els["persona-quick-access"].innerHTML = dashboardPersonaQuickAccess.map(([name, summary, interviewCount, topTag, goal]) => `
+          <article class="persona-quick-card" data-dashboard-persona="${name}">
+            <div class="persona-quick-top">
+              <p class="persona-quick-name">${name}</p>
+              ${badge(`${interviewCount} interviews`, "blue")}
+            </div>
+            <p class="persona-quick-copy">${summary}</p>
+            <div class="chips" style="margin-top:0">
+              ${badge(topTag, "mint")}
+              ${badge(goal, "cool")}
+            </div>
+          </article>
+        `).join("");
+        document.querySelectorAll("[data-dashboard-persona]").forEach(card => {
+          card.addEventListener("click", () => {
+            state.profileQuery = card.getAttribute("data-dashboard-persona");
+            navigate("profiles");
+          });
+        });
+        const surveyTotal = state.surveys.length;
+        const surveyDrafts = state.surveys.filter(item => item.status === "Draft").length;
+        const surveyLive = state.surveys.filter(item => item.status === "Live").length;
+        const surveyAnalysis = state.surveys.filter(item => item.status === "Analysis").length;
+        const surveyCompleted = state.surveys.filter(item => item.status === "Completed").length;
+        const avgSurveySend = surveyTotal ? Math.round(state.surveys.reduce((sum, item) => sum + item.sendRate, 0) / surveyTotal) : 0;
+        const avgSurveyCompletion = surveyTotal ? Math.round(state.surveys.reduce((sum, item) => sum + item.completionRate, 0) / surveyTotal) : 0;
+        const totalSurveyResponses = state.surveys.reduce((sum, item) => sum + item.responses, 0);
+        const totalAudience = state.surveys.reduce((sum, item) => sum + item.audienceSize, 0);
+        const latestSurvey = state.surveys[0];
+        const activeSurvey = state.surveys.find(item => item.status === "Analysis")
+          || state.surveys.find(item => item.status === "Live")
+          || latestSurvey;
+        const surveyTeamCounts = teams.map(team => {
+          const surveys = state.surveys.filter(item => item.team === team);
+          return {
+            team,
+            count: surveys.length,
+            live: surveys.filter(item => item.status === "Live").length,
+            avgCompletion: surveys.length ? Math.round(surveys.reduce((sum, item) => sum + item.completionRate, 0) / surveys.length) : 0,
+          };
+        }).filter(item => item.count > 0);
+        const maxSurveyTeamCount = Math.max(...surveyTeamCounts.map(item => item.count), 1);
+        const latestSurveyList = state.surveys.slice(0, 3);
+
+        els["pain-bars"].innerHTML = painPointDefinitions.slice(0, 5).map(([label, value]) => `
+          <div class="bar-row">
+            <div class="bar-meta"><strong>${label}</strong><span class="muted">${value}%</span></div>
+            <div class="bar-track"><div class="bar-fill painpoint" style="width:${value}%"></div></div>
+          </div>
+        `).join("");
+
+        const teamCounts = teams.map(team => {
+          const count = state.libraryItems.filter(item => item.team === team).length;
+          return [team, `${count} ${count === 1 ? "study" : "studies"}`];
+        });
+        els["team-list"].innerHTML = teamCounts.map(([label, value]) => `
+          <div class="team-row">
+            <span>${label}</span>
+            <span class="team-value">${value}</span>
+          </div>
+        `).join("");
+
+        const visibleInsights = state.showAllInsights ? insightThemes : insightThemes.slice(0, 3);
+        els["recent-insights"].innerHTML = visibleInsights.map(([title, summary, meta]) => `
+          <div class="insight-card">
+            <p class="insight-title">${title}</p>
+            <p class="insight-meta">${summary}</p>
+            <p class="insight-meta">${meta}</p>
+          </div>
+        `).join("") + (insightThemes.length > 3 ? `
+          <button class="insight-more" id="insight-more-btn">${state.showAllInsights ? "Show less" : "View more"}</button>
+        ` : "");
+        const moreBtn = document.getElementById("insight-more-btn");
+        if (moreBtn) {
+          moreBtn.onclick = () => {
+            state.showAllInsights = !state.showAllInsights;
+            renderDashboard();
+          };
+        }
+
+        els["segment-layout"].innerHTML = `
+          <div class="segment-list">
+            ${segmentDefinitions.map(([label, value, color]) => `
+              <div class="segment-row">
+                <span class="segment-dot" style="background:${color}"></span>
+                <span>${label}</span>
+                <span class="segment-value">${value}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="segment-donut-wrap">
+            <svg class="segment-donut" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="38" fill="none" stroke="#edf1f7" stroke-width="14"></circle>
+              <circle cx="60" cy="60" r="38" fill="none" stroke="#356ae6" stroke-width="14" stroke-linecap="round" stroke-dasharray="170 239" transform="rotate(-90 60 60)"></circle>
+              <text x="60" y="56" text-anchor="middle" font-size="12" font-weight="700">14 total</text>
+              <text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700">profiles</text>
+            </svg>
+          </div>
+        `;
+
+        els["dashboard-survey"].innerHTML = `
+          <div class="survey-summary-grid">
+            <div class="survey-summary-card">
+              <div class="survey-summary-top">
+                <span class="badge badge-blue">${surveyLive} live</span>
+                <span class="survey-summary-value">${surveyTotal}</span>
+              </div>
+              <p class="survey-summary-copy">Total survey records tracked across draft, live, analysis, and completed states.</p>
+            </div>
+            <div class="survey-summary-card">
+              <div class="survey-summary-top">
+                <span class="badge badge-sand">${surveyDrafts} draft</span>
+                <span class="badge badge-mint">${surveyAnalysis} analysis</span>
+              </div>
+              <p class="survey-summary-copy">Average send rate ${avgSurveySend}% and average completion rate ${avgSurveyCompletion}% across the current survey set.</p>
+            </div>
+            <div class="survey-summary-card">
+              <div class="survey-summary-top">
+                <strong>${latestSurvey.title}</strong>
+                ${badge(latestSurvey.status, latestSurvey.status === "Completed" ? "mint" : latestSurvey.status === "Live" ? "blue" : latestSurvey.status === "Analysis" ? "sand" : "cool")}
+              </div>
+              <p class="survey-summary-copy">${latestSurvey.team} · ${latestSurvey.owner} · ${latestSurvey.audienceSize} users · ${latestSurvey.questions} questions</p>
+            </div>
+            <div class="survey-mini-stats">
+              <div class="survey-mini-stat">
+                <div class="survey-mini-stat-value">${totalSurveyResponses}</div>
+                <div class="survey-mini-stat-label">responses captured</div>
+              </div>
+              <div class="survey-mini-stat">
+                <div class="survey-mini-stat-value">${totalAudience}</div>
+                <div class="survey-mini-stat-label">targeted users</div>
+              </div>
+              <div class="survey-mini-stat">
+                <div class="survey-mini-stat-value">${surveyCompleted}</div>
+                <div class="survey-mini-stat-label">completed surveys</div>
+              </div>
+            </div>
+            <div class="survey-team-stack">
+              ${surveyTeamCounts.map(item => `
+                <div class="survey-team-row">
+                  <div class="survey-team-row-top">
+                    <strong>${item.team}</strong>
+                    <span class="team-value">${item.count} ${item.count === 1 ? "survey" : "surveys"}</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${Math.max(18, Math.round((item.count / maxSurveyTeamCount) * 100))}%"></div></div>
+                  <p class="survey-team-meta">${item.live} live · ${item.avgCompletion}% avg completion</p>
+                </div>
+              `).join("")}
+            </div>
+            <div class="survey-latest-stack">
+              ${latestSurveyList.map((survey, index) => `
+                <div class="survey-latest-item">
+                  <div class="survey-latest-head">
+                    <strong>${index + 1}. ${survey.title}</strong>
+                    ${badge(survey.status, survey.status === "Completed" ? "mint" : survey.status === "Live" ? "blue" : survey.status === "Analysis" ? "sand" : "cool")}
+                  </div>
+                  <p class="survey-latest-meta">${survey.team} · ${survey.owner} · ${survey.segment}</p>
+                  <p class="survey-latest-meta">${survey.audienceSize} users · ${survey.questions} questions · ${survey.responses} responses · ${survey.updatedAt}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        els["dashboard-survey-status"].innerHTML = `
+          <div class="survey-status-list">
+            <div class="survey-status-item">
+              <div class="survey-status-head">
+                <p class="survey-status-title">${activeSurvey.title}</p>
+                ${badge(activeSurvey.status, activeSurvey.status === "Completed" ? "mint" : activeSurvey.status === "Live" ? "blue" : activeSurvey.status === "Analysis" ? "sand" : "cool")}
+              </div>
+              <p class="survey-status-meta">${activeSurvey.team} · ${activeSurvey.owner} · ${activeSurvey.segment}</p>
+              <div class="survey-status-grid">
+                <div class="survey-status-kpi">
+                  <div class="survey-summary-value">${activeSurvey.sendRate}%</div>
+                  <div class="survey-mini-stat-label">send rate</div>
+                </div>
+                <div class="survey-status-kpi">
+                  <div class="survey-summary-value">${activeSurvey.completionRate}%</div>
+                  <div class="survey-mini-stat-label">completion rate</div>
+                </div>
+                <div class="survey-status-kpi">
+                  <div class="survey-summary-value">${activeSurvey.responses}</div>
+                  <div class="survey-mini-stat-label">responses captured</div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><strong>Send rate</strong><span class="muted">${activeSurvey.sendRate}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${activeSurvey.sendRate}%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><strong>Completion rate</strong><span class="muted">${activeSurvey.completionRate}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${activeSurvey.completionRate}%"></div></div>
+              </div>
+              <p class="survey-status-meta">${activeSurvey.responses} responses captured · ${activeSurvey.audienceSize} targeted users · ${activeSurvey.estimatedTime || "Not generated yet"}</p>
+              <p class="survey-status-meta">Questions: ${activeSurvey.questions} · Updated: ${activeSurvey.updatedAt} · Owner: ${activeSurvey.owner}</p>
+            </div>
+          </div>
+        `;
+
+        els["dashboard-global-search"].value = state.researchQuery;
+        els["dashboard-global-search"].onkeydown = (event) => {
+          if (event.key === "Enter") {
+            state.researchQuery = event.target.value.trim();
+            navigate("research");
+          }
+        };
+        els["dashboard-add-source-btn"].onclick = openUploadModal;
+      }
+
+      function renderResearch() {
+        const typeOptions = ["All types", "Interview", "Usability Test", "Survey", "Support Summary", "Experiment"];
+        const segmentOptions = ["All segments", ...segmentDefinitions.map(([label]) => label)];
+        const evidenceOptions = ["All evidence", "High confidence", "Medium confidence", "Freshly analyzed"];
+
+        els["research-pain-filter"].innerHTML = typeOptions.map(option =>
+          `<option ${option === state.researchPainFilter ? "selected" : ""}>${option}</option>`
+        ).join("");
+        els["research-segment-filter"].innerHTML = segmentOptions.map(option =>
+          `<option ${option === state.researchSegmentFilter ? "selected" : ""}>${option}</option>`
+        ).join("");
+        els["research-evidence-filter"].innerHTML = evidenceOptions.map(option =>
+          `<option ${option === state.researchEvidenceFilter ? "selected" : ""}>${option}</option>`
+        ).join("");
+
+        els["research-pain-filter"].onchange = (e) => {
+          state.researchPainFilter = e.target.value;
+          renderResearch();
+        };
+        els["research-segment-filter"].onchange = (e) => {
+          state.researchSegmentFilter = e.target.value;
+          renderResearch();
+        };
+        els["research-evidence-filter"].onchange = (e) => {
+          state.researchEvidenceFilter = e.target.value;
+          renderResearch();
+        };
+        els["research-query"].value = state.researchQuery;
+        els["research-query"].oninput = (e) => {
+          state.researchQuery = e.target.value;
+          renderResearch();
+        };
+
+        const researchCards = state.libraryItems.map(item => ({
+          id: item.id,
+          title: item.title,
+          summary: item.summary,
+          segment: item.personas[0],
+          tags: item.tags.slice(0, 2),
+          type: item.type,
+          evidenceLevel: item.signal,
+          language: item.language,
+        }));
+
+        const visible = researchCards.filter(item => {
+          const query = state.researchQuery.trim().toLowerCase();
+          const queryMatch = !query || [item.title, item.summary, item.segment, item.type, item.language, ...item.tags].join(" ").toLowerCase().includes(query);
+          const typeMatch = state.researchPainFilter === "All types" || item.type === state.researchPainFilter;
+          const segmentMatch = state.researchSegmentFilter === "All segments" || item.segment === state.researchSegmentFilter;
+          const evidenceMatch = state.researchEvidenceFilter === "All evidence" || item.evidenceLevel === state.researchEvidenceFilter;
+          return queryMatch && typeMatch && segmentMatch && evidenceMatch;
+        });
+
+        const visibleCards = state.showAllResearchCards ? visible : visible.slice(0, 4);
+        els["research-empty"].classList.toggle("hidden", visible.length !== 0);
+        els["research-grid"].classList.toggle("hidden", visible.length === 0);
+        els["research-grid"].innerHTML = visibleCards.map(item => `
+          <article class="research-card">
+            <div class="research-card-head">
+              <h4 class="research-card-title">${item.title}</h4>
+              <span class="token-chip green">${item.segment}</span>
+            </div>
+            <p class="research-card-copy">${item.summary}</p>
+            <div class="research-card-tags">
+              ${item.tags.map((tag, index) => `<span class="token-chip ${index === 0 ? "blue" : ""}">${tag}</span>`).join("")}
+            </div>
+          </article>
+        `).join("") + (visible.length > 4 ? `
+          <button class="insight-more" id="research-more-btn">${state.showAllResearchCards ? "Show less" : "View more"}</button>
+        ` : "");
+        const researchMoreBtn = document.getElementById("research-more-btn");
+        if (researchMoreBtn) {
+          researchMoreBtn.onclick = () => {
+            state.showAllResearchCards = !state.showAllResearchCards;
+            renderResearch();
+          };
+        }
+
+        const d = researchDetailContent;
+        els["research-detail"].innerHTML = `
+          <p class="eyebrow" style="font-size:14px;margin-bottom:0">${d.eyebrow}</p>
+          <h3 class="research-detail-title">${d.title}</h3>
+          <p class="research-detail-copy">${d.summary}</p>
+          <div class="research-detail-chips">
+            <span class="token-chip green">${d.theme}</span>
+            <span class="token-chip orange">${d.painPoints}</span>
+          </div>
+          <div class="detail-mini-grid">
+            <div class="detail-mini-card">
+              <p class="detail-mini-title">Linked users</p>
+              <p class="detail-mini-copy" style="font-size:16px;line-height:1.45;white-space:pre-line">${d.linkedUsers}</p>
+            </div>
+            <div class="detail-mini-card">
+              <p class="detail-mini-title">Evidence strength</p>
+              <p class="detail-mini-copy">${d.strengthTitle}</p>
+              <div class="bar-track" style="margin-top:12px"><div class="bar-fill" style="width:88%"></div></div>
+              <p class="detail-mini-subcopy">${d.strengthMeta}</p>
+            </div>
+          </div>
+          <div class="detail-mini-card" style="margin-top:18px">
+            <p class="card-title" style="margin:0;font-size:20px">Evidence Highlights</p>
+            <div class="evidence-card-list">
+              ${d.highlights.map(([title, subtitle, tone]) => `
+                <div class="evidence-card ${tone}">
+                  <p class="evidence-card-title">${title}</p>
+                  <p class="evidence-card-subtitle">${subtitle}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProfiles() {
+        const languages = ["All languages", ...Array.from(new Set(profiles.flatMap(profile => profile.languages)))];
+        const personas = ["All personas", ...segmentDefinitions.map(([label]) => label)];
+        const risks = ["All risks", "High", "Medium", "Low"];
+        const goals = ["All goals", ...Array.from(new Set(profiles.map(profile => profile.goalGroup)))];
+
+        els["profiles-stats"].innerHTML = `
+          <div class="stats-cell">
+            <p class="stats-value">${profiles.length} profiles</p>
+            <p class="stats-copy">with persona, purpose, and evidence links</p>
+          </div>
+          <div class="stats-cell">
+            <p class="stats-value">${behaviorPatterns.length} behaviors</p>
+            <p class="stats-copy">including social discovery, multi-tool stacks, and stop-return cycles</p>
+          </div>
+          <div class="stats-cell">
+            <p class="stats-value">${segmentDefinitions.length} segments</p>
+            <p class="stats-copy">mapping learners by motivation, context, and intended outcome</p>
+          </div>
+        `;
+
+        els["profile-language-filter"].innerHTML = languages.map(option => `<option ${option===state.profileLanguageFilter?"selected":""}>${option}</option>`).join("");
+        els["profile-persona-filter"].innerHTML = personas.map(option => `<option ${option===state.profilePersonaFilter?"selected":""}>${option}</option>`).join("");
+        els["profile-risk-filter"].innerHTML = risks.map(option => `<option ${option===state.profileRiskFilter?"selected":""}>${option}</option>`).join("");
+        els["profile-goal-filter"].innerHTML = goals.map(option => `<option ${option===state.profileGoalFilter?"selected":""}>${option}</option>`).join("");
+        els["profile-language-filter"].onchange = (e) => { state.profileLanguageFilter = e.target.value; renderProfiles(); };
+        els["profile-persona-filter"].onchange = (e) => { state.profilePersonaFilter = e.target.value; renderProfiles(); };
+        els["profile-risk-filter"].onchange = (e) => { state.profileRiskFilter = e.target.value; renderProfiles(); };
+        els["profile-goal-filter"].onchange = (e) => { state.profileGoalFilter = e.target.value; renderProfiles(); };
+        els["profile-query"].value = state.profileQuery;
+        els["profile-query"].oninput = (e) => { state.profileQuery = e.target.value; renderProfiles(); };
+
+        const visible = profileDirectoryCards.filter(profile => {
+          const query = state.profileQuery.trim().toLowerCase();
+          const queryMatch = !query || [
+            profile.name, profile.language, profile.persona, ...profile.personas, ...profile.tags,
+            profile.purpose, profile.motivation, profile.painPoint, profile.footer, profile.goalGroup
+          ].join(" ").toLowerCase().includes(query);
+          const langMatch = state.profileLanguageFilter === "All languages" || profile.languages.includes(state.profileLanguageFilter);
+          const personaMatch = state.profilePersonaFilter === "All personas" || profile.personas.includes(state.profilePersonaFilter);
+          const riskMatch = state.profileRiskFilter === "All risks" || profile.risk === state.profileRiskFilter;
+          const goalMatch = state.profileGoalFilter === "All goals" || profile.goalGroup === state.profileGoalFilter;
+          return queryMatch && langMatch && personaMatch && riskMatch && goalMatch;
+        });
+        els["profiles-empty"].classList.toggle("hidden", visible.length !== 0);
+        els["profiles-grid"].classList.toggle("hidden", visible.length === 0);
+        els["profiles-grid"].innerHTML = visible.map(profile => `
+          <article class="profile-summary-card">
+            <div class="profile-summary-head">
+              <div class="avatar-badge ${profile.avatarTone}">${profile.initial}</div>
+              <div style="min-width:0">
+                <h3 class="profile-summary-title">${profile.name}</h3>
+                <p class="profile-summary-meta">${profile.gender} · ${profile.language} · ${profile.persona}</p>
+              </div>
+              <span class="risk-chip ${profile.risk === "High" ? "risk-high" : profile.risk === "Medium" ? "risk-medium" : "risk-low"}">${profile.risk}</span>
+            </div>
+            <div class="profile-pill-row">
+              ${profile.tags.map((tag, index) => `<span class="token-chip ${index === 0 ? "blue" : ""}">${tag}</span>`).join("")}
+            </div>
+            <div class="profile-section-block">
+              <p class="profile-section-label">Learning purpose</p>
+              <p class="profile-section-copy">${profile.purpose}</p>
+            </div>
+            <div class="profile-section-block">
+              <p class="profile-section-label">Motivation</p>
+              <p class="profile-section-copy">${profile.motivation}</p>
+            </div>
+            <div class="profile-section-block">
+              <p class="profile-section-label">Pain point</p>
+              <p class="profile-section-copy">${profile.painPoint}</p>
+            </div>
+            <p class="profile-footer-copy">${profile.footer}</p>
+            <div class="profile-notes-link">${profile.notes}</div>
+          </article>
+        `).join("");
+      }
+
+      function renderUpload() {
+        els["upload-link"].value = state.upload.link;
+        els["upload-title"].value = state.upload.title;
+        els["upload-team"].innerHTML = researchProjectOptions.map(item => `<option ${item===state.upload.team?"selected":""}>${item}</option>`).join("");
+        els["upload-type"].innerHTML = uploadTypes.map(item => `<option ${item===state.upload.type?"selected":""}>${item}</option>`).join("");
+        els["upload-language"].innerHTML = uploadLanguages.map(item => `<option ${item===state.upload.language?"selected":""}>${item}</option>`).join("");
+        els["upload-notes"].value = state.upload.notes;
+        els["upload-personas"].innerHTML = ["New Explorer", "New Mover", "Business Learner", "Exam Taker", "AI Agent"].map(item => `
+          <label class="persona-option">
+            <input type="checkbox" value="${item}" ${state.upload.personas.includes(item) ? "checked" : ""} />
+            <span>${item}</span>
+          </label>
+        `).join("");
+
+        els["upload-link"].oninput = (e) => state.upload.link = e.target.value;
+        els["upload-title"].oninput = (e) => state.upload.title = e.target.value;
+        els["upload-team"].onchange = (e) => state.upload.team = e.target.value;
+        els["upload-type"].onchange = (e) => state.upload.type = e.target.value;
+        els["upload-language"].onchange = (e) => state.upload.language = e.target.value;
+        els["upload-notes"].oninput = (e) => state.upload.notes = e.target.value;
+        document.querySelectorAll("#upload-personas input[type='checkbox']").forEach(input => {
+          input.onchange = () => {
+            state.upload.personas = Array.from(document.querySelectorAll("#upload-personas input[type='checkbox']:checked")).map(item => item.value);
+          };
+        });
+        els["upload-close-btn"].onclick = closeUploadModal;
+        els["upload-cancel-btn"].onclick = closeUploadModal;
+        els["analyze-btn"].onclick = startAnalyze;
+
+        els["upload-shell-state"].textContent =
+          state.upload.status === "done" ? "Result state" :
+          state.upload.status === "loading" ? "Loading state" :
+          "Modal state";
+
+        const isIdle = state.upload.status === "idle";
+        els["upload-form-card"].classList.toggle("hidden", !isIdle);
+        els["upload-processing-card"].classList.toggle("hidden", isIdle);
+
+        const tone = state.upload.status === "done" ? "badge-mint" : state.upload.status === "loading" ? "badge-blue" : "badge-cool";
+        const text = state.upload.status === "done" ? "Done" : state.upload.status === "loading" ? "Running" : "Waiting";
+        els["upload-state-badge"].className = `badge ${tone}`;
+        els["upload-state-badge"].textContent = text;
+
+        els["upload-steps"].innerHTML = uploadSteps.map((label, index) => {
+          const stateLabel =
+            state.upload.status === "done" || index < state.upload.step
+              ? "Done"
+              : state.upload.status === "loading" && index === state.upload.step
+                ? "In progress"
+                : "Pending";
+          const dotClass = stateLabel === "Done" ? "status-dot done" : stateLabel === "In progress" ? "status-dot active" : "status-dot";
+          const badgeTone = stateLabel === "Done" ? "badge-mint" : stateLabel === "In progress" ? "badge-blue" : "badge-cool";
+          return `
+            <div class="status-row">
+              <div class="status-left">
+                <span class="${dotClass}"></span>
+                <span style="font-size:15px;font-weight:600;color:var(--heading)">${label}</span>
+              </div>
+              <span class="badge ${badgeTone}">${stateLabel}</span>
+            </div>
+          `;
+        }).join("");
+
+        if (state.upload.status === "loading") {
+          els["upload-result-slot"].innerHTML = `
+            <div class="skeleton"><div class="sk sm"></div><div class="sk lg"></div><div class="sk"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:64%"></div></div>
+            <div class="skeleton" style="margin-top:16px"><div class="sk sm"></div><div class="sk lg"></div><div class="sk"></div><div class="sk" style="width:90%"></div><div class="sk" style="width:60%"></div></div>
+            <p class="card-copy" style="margin-top:14px">The demo is simulating source parsing, persona matching, quote extraction, pain-point tagging, and journey-stage detection.</p>
+          `;
+        } else if (state.upload.result) {
+          els["upload-result-slot"].innerHTML = `
+            <div class="upload-result-box">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">${badge(state.upload.type,"blue")}${badge("Mock AI extraction","mint")}</div>
+              <h4 class="card-title" style="font-size:22px">Extraction Result</h4>
+              <p class="card-copy">${state.upload.result.summary}</p>
+              <div class="detail-box" style="margin-top:16px;background:var(--surface)">
+                <p class="label-sm">Keywords</p>
+                <div class="chips">${state.upload.result.keywords.map(tag => badge(tag,"blue")).join("")}</div>
+              </div>
+              <div class="detail-grid" style="margin-top:16px">
+                <div class="detail-box">
+                  <p class="label-sm">Detected Persona</p>
+                  <p style="margin:10px 0 0 0;font-size:16px;line-height:1.6;color:var(--heading)">${state.upload.result.detectedPersona}</p>
+                </div>
+                <div class="detail-box">
+                  <p class="label-sm">Journey Stage</p>
+                  <p style="margin:10px 0 0 0;font-size:16px;line-height:1.6;color:var(--heading)">${state.upload.result.journeyStage}</p>
+                </div>
+              </div>
+              <div class="detail-grid" style="margin-top:16px">
+                <div class="detail-box">
+                  <p class="label-sm">Pain Points</p>
+                  <div class="chips">${state.upload.result.painPoints.map(point => badge(point, "warm")).join("")}</div>
+                </div>
+                <div class="detail-box">
+                  <p class="label-sm">Quotes</p>
+                  <div class="detail-list">${state.upload.result.quotes.map(quote => `<p style="margin:0;color:var(--heading);font-size:15px;line-height:1.6">"${quote}"</p>`).join("")}</div>
+                </div>
+              </div>
+              <div class="detail-box" style="margin-top:16px;background:var(--surface)">
+                <p class="label-sm">Analysis note</p>
+                <p style="margin:10px 0 0 0;font-size:14px;line-height:1.6;color:var(--text-muted)">
+                  This is a frontend-only extraction preview. No backend analysis or source syncing was performed.
+                </p>
+              </div>
+              <div style="margin-top:16px;display:flex;justify-content:end">
+                <button class="btn-primary" id="view-generated-btn">Close</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("view-generated-btn").onclick = () => {
+            closeUploadModal();
+          };
+        } else {
+          els["upload-result-slot"].innerHTML = `
+            <div class="empty" style="padding:40px 20px">
+              <p class="eyebrow">Waiting for analysis</p>
+              <h3>Extraction results will appear here</h3>
+              <p>Run the source analysis simulation to generate a summary, keywords, detected persona, pain points, quotes, and journey stage.</p>
+            </div>
+          `;
+        }
+      }
+
+      function renderSurvey() {
+        const generateMockQuestions = () => {
+          const objective = state.survey.objective.trim() || "Understand survey needs";
+          const audience = state.survey.audience;
+          const goal = state.survey.goal;
+          const language = state.survey.language;
+          const titleHint = state.survey.title.trim() || "survey";
+          const questionPool = [
+            { text: `What best describes your main reason for this ${goal.toLowerCase()} survey topic: ${titleHint}?`, type: "Multiple choice", choices: ["Cost or value concerns", "Tutor or course fit", "Scheduling friction", "Motivation drop-off"] },
+            { text: `How strongly does this issue affect ${audience.toLowerCase()}?`, type: "Rating scale", choices: [] },
+            { text: `Which moment created the most hesitation in your learning journey?`, type: "Single select", choices: ["Before first booking", "After first lesson", "During tutor comparison", "When reviewing pricing"] },
+            { text: `What information would have made the next step feel clearer?`, type: "Open text", choices: [] },
+            { text: `How clear was the product value proposition in ${language}?`, type: "Rating scale", choices: [] },
+            { text: `Which support would be most helpful right now?`, type: "Multiple choice", choices: ["Recommended tutors", "Clear roadmap", "Sample lesson preview", "Pricing explanation"] },
+            { text: `What nearly convinced you to continue, but did not fully remove the risk?`, type: "Open text", choices: [] },
+            { text: `Which channel influenced your decision most?`, type: "Single select", choices: ["App experience", "Teacher profile", "Social media", "Peer recommendation"] },
+            { text: `How likely are you to continue if this issue is resolved?`, type: "Rating scale", choices: [] },
+            { text: `Anything else we should understand about your experience?`, type: "Open text", choices: [] },
+          ];
+          const count = 8 + (objective.length % 3);
+          return questionPool.slice(0, count).map((item, index) => ({
+            id: `q_auto_${Date.now()}_${index}`,
+            text: item.text,
+            type: item.type,
+            choices: [...item.choices],
+          }));
+        };
+        const getRecommendedSegments = () => {
+          const objective = state.survey.objective.toLowerCase();
+          const goal = state.survey.goal;
+          const audience = state.survey.audience;
+          const scoreSegment = (segment) => {
+            let score = 0;
+            if (goal === "Conversion" && (segment === "Exam Taker" || segment === "Culture Explorer")) score += 3;
+            if (goal === "Retention" && (segment === "Culture Explorer" || segment === "AI Agent")) score += 3;
+            if (goal === "Tutor matching" && (segment === "Culture Explorer" || segment === "Country Mover")) score += 3;
+            if (goal === "Pricing" && segment === "Business Learner") score += 3;
+            if (goal === "Lesson experience" && (segment === "Country Mover" || segment === "Business Learner")) score += 3;
+            if (audience.toLowerCase().includes("trial") && (segment === "Exam Taker" || segment === "Culture Explorer")) score += 2;
+            if (audience.toLowerCase().includes("business") && segment === "Business Learner") score += 2;
+            if (objective.includes("second lesson") || objective.includes("book")) score += segment === "Culture Explorer" ? 2 : 1;
+            if (objective.includes("trial")) score += segment === "Exam Taker" ? 2 : 0;
+            if (objective.includes("confidence") || objective.includes("hesitation")) score += segment === "Country Mover" ? 2 : 0;
+            return score;
+          };
+
+          return segmentDefinitions
+            .map(([name]) => {
+              const matchedProfiles = profiles.filter(profile => profile.personas.includes(name));
+              const score = scoreSegment(name);
+              return {
+                name,
+                score,
+                matchedProfiles,
+              };
+            })
+            .filter(item => item.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3)
+            .map((item, index) => {
+              const relatedTags = Array.from(new Set(item.matchedProfiles.flatMap(profile => profile.tags))).slice(0, 3);
+              return {
+                name: item.name,
+                reason:
+                  item.name === "Exam Taker" ? "High overlap with structured decision points and second-lesson conversion blockers." :
+                  item.name === "Culture Explorer" ? "Useful for understanding low-pressure rebooking behavior and early motivation drop-off." :
+                  item.name === "Business Learner" ? "Good fit when practical value and ROI signals affect follow-up booking decisions." :
+                  item.name === "Country Mover" ? "Relevant when confidence, real-life readiness, and trust signals influence continuation." :
+                  "Strong match for AI-assisted, self-directed learners who compare tools before continuing.",
+                matchedUsers: item.matchedProfiles.length,
+                priority: index === 0 ? "High" : index === 1 ? "Medium" : "Low",
+                sampleSize: Math.min(item.matchedProfiles.length * 12, 60),
+                exampleUsers: item.matchedProfiles.slice(0, 3).map(profile => profile.alias),
+                relatedTags,
+              };
+            });
+        };
+        const clearSurveyGenerationTimers = () => {
+          state.survey.generationTimers.forEach(timer => clearTimeout(timer));
+          state.survey.generationTimers = [];
+        };
+        const clearSurveySendTimers = () => {
+          state.survey.sendTimers.forEach(timer => clearTimeout(timer));
+          state.survey.sendTimers = [];
+        };
+        const buildSurveyRecord = (mode = "draft") => {
+          const objective = state.survey.objective.trim();
+          const title = state.survey.title.trim() || objective || "Untitled survey";
+          const sampleSize = Number.parseInt(state.survey.sampleSize, 10) || 120;
+          const questionItems = mode === "generated"
+            ? generateMockQuestions()
+            : (state.survey.preview?.questionItems?.map((item) => ({ ...item, choices: [...item.choices] })) || []);
+          const questionCount = questionItems.length;
+          const estimatedMinutes = Math.max(4, Math.ceil(questionCount * 0.75));
+          return {
+            id: `survey_generated_${Date.now()}_${mode}`,
+            title,
+            team: "Growth",
+            owner: "Research Ops",
+            audienceSize: sampleSize,
+            questions: questionCount,
+            completionRate: 0,
+            sendRate: 0,
+            responses: 0,
+            status: mode === "generated" ? "Analysis" : "Draft",
+            segment: state.survey.audience,
+            updatedAt: "Just created",
+            objective,
+            goal: state.survey.goal,
+            language: state.survey.language,
+            estimatedTime: `${estimatedMinutes} min`,
+            tags: [state.survey.goal, state.survey.audience, state.survey.language],
+            questionItems,
+            recommendedSegments: mode === "generated" ? getRecommendedSegments() : [],
+          };
+        };
+        const surveys = state.surveys;
+        const latestSurveys = surveys.slice(0, 4);
+        const totalSurveys = surveys.length;
+        const liveCount = surveys.filter(item => item.status === "Live").length;
+        const draftCount = surveys.filter(item => item.status === "Draft").length;
+        const avgCompletion = Math.round(surveys.reduce((sum, item) => sum + item.completionRate, 0) / surveys.length);
+        const avgSend = Math.round(surveys.reduce((sum, item) => sum + item.sendRate, 0) / surveys.length);
+        const teamSummary = teams.map(team => {
+          const owned = surveys.filter(item => item.team === team);
+          return {
+            team,
+            count: owned.length,
+            live: owned.filter(item => item.status === "Live").length,
+            completion: owned.length ? Math.round(owned.reduce((sum, item) => sum + item.completionRate, 0) / owned.length) : 0,
+          };
+        }).filter(item => item.count > 0);
+        const statusSummary = [
+          ["Draft", `${draftCount} surveys are waiting for send approval or copy review.`],
+          ["Live", `${liveCount} surveys are currently collecting responses from target segments.`],
+          ["Analysis", `${surveys.filter(item => item.status === "Analysis").length} surveys are in insight synthesis.`],
+          ["Completed", `${surveys.filter(item => item.status === "Completed").length} surveys already produced final summaries.`],
+        ];
+        const activeSurvey =
+          surveys.find(item => item.status === "Analysis")
+          || surveys.find(item => item.status === "Live")
+          || surveys[0];
+        const previewData = state.survey.preview || buildSurveyRecord("generated");
+        const topRecommendedSegment = previewData?.recommendedSegments?.[0];
+        const emailRecipientSegment = topRecommendedSegment?.name || state.survey.audience;
+        const emailRecipientCount = topRecommendedSegment?.sampleSize || Number.parseInt(state.survey.sampleSize, 10) || 120;
+        const emailSubject = `Help us improve ${state.survey.title || "your learning experience"}`;
+        const emailBody = `Hi there,\n\nWe are running a short survey to better understand: ${state.survey.objective}\n\nYour feedback will help us improve the experience for ${emailRecipientSegment.toLowerCase()} and prioritize the right product changes.\n\nEstimated time: ${previewData?.estimatedTime || "5 min"}\nStatus: Draft only\n\nThis is a demo preview and no real email will be sent.`;
+
+        const openSurveyModal = () => {
+          state.surveyModalOpen = true;
+          renderModals();
+        };
+        const closeSurveyModal = () => {
+          clearSurveyGenerationTimers();
+          clearSurveySendTimers();
+          if (state.survey.generationStatus === "loading") {
+            state.survey.generationStatus = "idle";
+            state.survey.generationStep = 0;
+          }
+          state.surveyModalOpen = false;
+          renderModals();
+        };
+        const saveSurveyDraft = () => {
+          const draftRecord = state.survey.preview
+            ? { ...state.survey.preview, id: `survey_generated_${Date.now()}_draft`, status: "Draft", updatedAt: "Draft saved" }
+            : buildSurveyRecord("draft");
+          state.surveys = [draftRecord, ...state.surveys];
+          state.surveyGenerated = false;
+          state.survey.preview = null;
+          state.survey.generationStatus = "idle";
+          state.survey.generationStep = 0;
+          state.survey.sendStep = 0;
+          state.survey.emailDraftCreated = false;
+          state.survey.emailSendStatus = "idle";
+          state.survey.emailSimulationMessage = "";
+          closeSurveyModal();
+          renderSurvey();
+        };
+        const generateSurvey = () => {
+          clearSurveyGenerationTimers();
+          clearSurveySendTimers();
+          state.survey.generationStatus = "loading";
+          state.survey.generationStep = 0;
+          state.survey.sendStep = 0;
+          state.survey.preview = null;
+          state.survey.emailDraftCreated = false;
+          state.survey.emailSendStatus = "idle";
+          state.survey.emailSimulationMessage = "";
+          renderSurvey();
+          renderModals();
+
+          surveyGenerationSteps.forEach((_, index) => {
+            const timer = setTimeout(() => {
+              state.survey.generationStep = index + 1;
+              if (index === surveyGenerationSteps.length - 1) {
+                state.survey.preview = buildSurveyRecord("generated");
+                state.survey.generationStatus = "preview";
+                state.surveyGenerated = true;
+              }
+              renderSurvey();
+              renderModals();
+            }, 700 * (index + 1));
+            state.survey.generationTimers.push(timer);
+          });
+        };
+        const backToSurveyEdit = () => {
+          clearSurveyGenerationTimers();
+          clearSurveySendTimers();
+          state.survey.generationStatus = "idle";
+          state.survey.generationStep = 0;
+          state.survey.sendStep = 0;
+          state.survey.emailDraftCreated = false;
+          state.survey.emailSendStatus = "idle";
+          state.survey.emailSimulationMessage = "";
+          renderSurvey();
+          renderModals();
+        };
+        const backToCampaignPreview = () => {
+          clearSurveySendTimers();
+          state.survey.generationStatus = "preview";
+          state.survey.sendStep = 0;
+          state.survey.emailSendStatus = "idle";
+          state.survey.emailSimulationMessage = "";
+          renderSurvey();
+          renderModals();
+        };
+        const goToCampaignStep = () => {
+          if (!state.survey.preview) {
+            state.survey.preview = buildSurveyRecord("generated");
+          }
+          state.survey.generationStatus = "campaign";
+          state.survey.sendStep = 0;
+          state.survey.emailSendStatus = "idle";
+          state.survey.emailSimulationMessage = "";
+          renderSurvey();
+          renderModals();
+        };
+        const createEmailDraft = () => {
+          state.survey.emailDraftCreated = true;
+          state.survey.emailSimulationMessage = "Draft created locally for preview only.";
+          renderSurvey();
+        };
+        const simulateEmailSend = () => {
+          clearSurveySendTimers();
+          state.survey.emailSendStatus = "sending";
+          state.survey.sendStep = 0;
+          state.survey.emailSimulationMessage = "";
+          renderSurvey();
+          renderModals();
+          [1, 2, 3].forEach((step, index) => {
+            const timer = setTimeout(() => {
+              state.survey.sendStep = step;
+              if (step === 3) {
+                state.survey.emailSendStatus = "sent";
+                state.survey.emailSimulationMessage = "Demo only: email campaign simulated. No real email was sent.";
+              }
+              renderSurvey();
+              renderModals();
+            }, 650 * (index + 1));
+            state.survey.sendTimers.push(timer);
+          });
+        };
+
+        els["survey-objective"].value = state.survey.objective;
+        els["survey-title"].value = state.survey.title;
+        els["survey-audience"].innerHTML = surveyAudienceOptions.map(item => `<option ${item===state.survey.audience?"selected":""}>${item}</option>`).join("");
+        els["survey-goal"].innerHTML = surveyGoalOptions.map(item => `<option ${item===state.survey.goal?"selected":""}>${item}</option>`).join("");
+        els["survey-language"].innerHTML = uploadLanguages.map(item => `<option ${item===state.survey.language?"selected":""}>${item}</option>`).join("");
+        els["survey-sample-size"].value = state.survey.sampleSize;
+        els["survey-objective"].oninput = (e) => state.survey.objective = e.target.value;
+        els["survey-title"].oninput = (e) => state.survey.title = e.target.value;
+        els["survey-audience"].onchange = (e) => state.survey.audience = e.target.value;
+        els["survey-goal"].onchange = (e) => state.survey.goal = e.target.value;
+        els["survey-language"].onchange = (e) => state.survey.language = e.target.value;
+        els["survey-sample-size"].oninput = (e) => state.survey.sampleSize = e.target.value;
+
+        els["survey-close-btn"].onclick = closeSurveyModal;
+        els["survey-cancel-btn"].onclick = closeSurveyModal;
+        els["survey-save-btn"].onclick = saveSurveyDraft;
+        els["survey-create-btn"].onclick = generateSurvey;
+        els["survey-preview-back-btn"].onclick = state.survey.generationStatus === "campaign" ? backToCampaignPreview : backToSurveyEdit;
+        els["survey-preview-save-btn"].onclick = saveSurveyDraft;
+        els["survey-preview-close-btn"].onclick = state.survey.generationStatus === "campaign"
+          ? (state.survey.emailSendStatus === "sent" ? closeSurveyModal : simulateEmailSend)
+          : goToCampaignStep;
+        if (state.route === "survey") {
+          els["topbar-action"].onclick = openSurveyModal;
+        }
+
+        els["survey-form-card"].classList.toggle("hidden", state.survey.generationStatus !== "idle");
+        els["survey-processing-card"].classList.toggle("hidden", state.survey.generationStatus !== "loading");
+        els["survey-preview-card"].classList.toggle("hidden", !["preview", "campaign"].includes(state.survey.generationStatus));
+        els["survey-shell-state"].textContent =
+          state.survey.generationStatus === "campaign" && state.survey.emailSendStatus === "sending" ? "Sending" :
+          state.survey.generationStatus === "campaign" && state.survey.emailSendStatus === "sent" ? "Sent" :
+          state.survey.generationStatus === "campaign" ? "Audience + Email" :
+          state.survey.generationStatus === "preview" ? "Preview" :
+          state.survey.generationStatus === "loading" ? "Generating" :
+          "Setup";
+        els["survey-generation-badge"].textContent = state.survey.generationStatus === "loading" ? "Running" : "Waiting";
+        els["survey-preview-close-btn"].textContent = state.survey.generationStatus === "campaign"
+          ? (state.survey.emailSendStatus === "sending" ? "Sending..." : state.survey.emailSendStatus === "sent" ? "Done" : "Send Survey")
+          : "Next step";
+        els["survey-preview-back-btn"].disabled = state.survey.emailSendStatus === "sending";
+        els["survey-preview-save-btn"].disabled = state.survey.emailSendStatus === "sending";
+        els["survey-preview-close-btn"].disabled = state.survey.emailSendStatus === "sending";
+        els["survey-generation-steps"].innerHTML = surveyGenerationSteps.map((label, index) => {
+          const done = index < state.survey.generationStep;
+          const active = index === state.survey.generationStep && state.survey.generationStatus === "loading";
+          return `
+            <div class="status-row">
+              <div class="status-left">
+                <span class="status-dot ${done ? "done" : active ? "active" : ""}"></span>
+                <span>${label}</span>
+              </div>
+              <span class="muted">${done ? "Done" : active ? "Running" : "Queued"}</span>
+            </div>
+          `;
+        }).join("");
+        const sendSteps = [
+          "Preparing recipient segment",
+          "Generating survey email payload",
+          "Simulating delivery to target users",
+        ];
+        const campaignSection = `
+          <div style="margin-top:24px">
+            <p class="field-label" style="margin:0">Recommended Target Users</p>
+            <div class="survey-recommend-grid">
+              ${(previewData.recommendedSegments || []).map((segment) => `
+              
+                <button class="survey-recommend-card" data-recommended-segment="${segment.name}">
+                  <div class="survey-segment-head">
+                    <p class="survey-question-title">${segment.name}</p>
+                    ${badge(`${segment.priority} priority`, segment.priority === "High" ? "warm" : segment.priority === "Medium" ? "sand" : "cool")}
+                  </div>
+                  <p class="survey-recommend-copy">${segment.reason}</p>
+                  <div class="survey-recommend-meta">
+                    ${badge(`${segment.matchedUsers} matched users`, "mint")}
+                    ${badge(`Sample size ${segment.sampleSize}`, "blue")}
+                  </div>
+                  <p class="survey-recommend-users">Example users: ${segment.exampleUsers.join(" · ")}</p>
+                  <div class="survey-recommend-meta">
+                    ${segment.relatedTags.map(tag => badge(tag, "sand")).join("")}
+                  </div>
+                </button>
+              `).join("") || `
+                <div class="survey-recommend-card" style="cursor:default">
+                  <div class="survey-segment-head">
+                    <p class="survey-question-title">${state.survey.audience}</p>
+                    ${badge("Default audience", "cool")}
+                  </div>
+                  <p class="survey-recommend-copy">No stronger segment match was generated, so the current target audience is used as the default recommendation.</p>
+                  <div class="survey-recommend-meta">
+                    ${badge(`${Number.parseInt(state.survey.sampleSize, 10) || 120} estimated users`, "mint")}
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+          <div class="survey-email-head">
+            <h5 class="survey-email-title">Email Campaign Preview</h5>
+            <button class="icon-button" id="survey-email-draft-btn" aria-label="Edit email draft">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4 20H8L18.5 9.5C19.3 8.7 19.3 7.3 18.5 6.5L17.5 5.5C16.7 4.7 15.3 4.7 14.5 5.5L4 16V20Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M13.5 6.5L17.5 10.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="survey-email-section">
+            <div class="survey-email-grid">
+              <div class="survey-email-row"><strong>Email subject:</strong> ${emailSubject}</div>
+              <div class="survey-email-row"><strong>Email body:</strong><br>${emailBody.replace(/\n/g, "<br>")}</div>
+              <div class="survey-email-row"><strong>CTA button text:</strong> Start survey</div>
+              <div class="survey-email-row"><strong>Recipient segment:</strong> ${emailRecipientSegment}</div>
+              <div class="survey-email-row"><strong>Estimated recipients:</strong> ${emailRecipientCount}</div>
+              <div class="survey-email-row"><strong>Status:</strong> Draft only</div>
+            </div>
+            ${state.survey.emailDraftCreated || state.survey.emailSimulationMessage ? `
+              <div class="survey-email-message">${state.survey.emailSimulationMessage || "Draft created locally for preview only."}</div>
+            ` : ""}
+          </div>
+        `;
+        const sendProgressSection = `
+          <div class="survey-email-sendbox" style="margin-top:12px">
+            <div class="survey-email-sendhead">
+              <p class="survey-email-sendtitle">${state.survey.emailSendStatus === "sending" ? "Sending survey email" : "Send complete"}</p>
+              ${badge(state.survey.emailSendStatus === "sending" ? "In progress" : "Demo only", state.survey.emailSendStatus === "sending" ? "blue" : "mint")}
+            </div>
+            <p class="survey-email-sendcopy">${state.survey.emailSendStatus === "sending" ? "AI is simulating the survey rollout to matched target users." : "The send finished as a demo simulation with no real email delivery."}</p>
+            <div class="survey-send-track">
+              <div class="survey-send-fill" style="width:${state.survey.emailSendStatus === "sent" ? "100" : Math.max(12, state.survey.sendStep * 33)}%"></div>
+            </div>
+            <div class="survey-send-steps">
+              ${sendSteps.map((label, index) => {
+                const done = index < state.survey.sendStep || state.survey.emailSendStatus === "sent";
+                const active = index === state.survey.sendStep && state.survey.emailSendStatus === "sending";
+                return `
+                  <div class="survey-preview-item" style="padding:18px 20px">
+                    <div class="status-row">
+                      <div class="status-left">
+                        <span class="status-dot ${done ? "done" : active ? "active" : ""}"></span>
+                        <span>${label}</span>
+                      </div>
+                      <span class="muted">${done ? "Done" : active ? "Running" : "Queued"}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+          ${state.survey.emailSimulationMessage ? `
+            <div class="survey-email-message" style="margin-top:16px">${state.survey.emailSimulationMessage}</div>
+          ` : ""}
+        `;
+        els["survey-preview-body"].innerHTML = previewData ? `
+          ${state.survey.generationStatus === "campaign" && (state.survey.emailSendStatus === "sending" || state.survey.emailSendStatus === "sent") ? `
+          <div>
+            <p class="eyebrow">Email delivery progress</p>
+            <h4 class="card-title" style="margin-top:6px">${state.survey.emailSendStatus === "sending" ? "Sending survey to target users" : "Survey email send complete"}</h4>
+            <p class="survey-panel-copy" style="margin-top:10px">${state.survey.emailSendStatus === "sending" ? `Sending ${emailRecipientCount} demo survey emails to ${emailRecipientSegment.toLowerCase()} with the generated campaign copy.` : "The demo finished the survey email rollout with no real delivery."}</p>
+          </div>
+          ${sendProgressSection}
+          ` : `
+          <div>
+            <p class="eyebrow">${state.survey.generationStatus === "campaign" ? "Target users + email" : "AI-generated survey"}</p>
+            <h4 class="card-title" style="margin-top:6px">${previewData.title}</h4>
+            <p class="survey-panel-copy" style="margin-top:10px">${previewData.objective}</p>
+            <div class="survey-preview-meta">
+              ${badge(previewData.goal, "cool")}
+              ${badge(previewData.segment, "mint")}
+              ${badge(previewData.language, "sand")}
+              ${badge(previewData.estimatedTime, "blue")}
+            </div>
+          </div>
+          ${state.survey.generationStatus === "preview" ? `
+          <div class="survey-preview-list">
+            ${previewData.questionItems.map((question, index) => `
+              <div class="survey-preview-item">
+                <div class="survey-segment-head">
+                  <p class="survey-question-title">Q${index + 1}. ${question.text}</p>
+                  ${badge(question.type, "cool")}
+                </div>
+                ${question.choices.length ? `
+                  <div class="survey-preview-choice-list">
+                    ${question.choices.map(choice => badge(choice, "sand")).join("")}
+                  </div>
+                ` : `<p class="survey-question-meta">No fixed options required for this question type.</p>`}
+              </div>
+            `).join("")}
+          </div>
+          ` : campaignSection}
+          `}
+        ` : "";
+        document.querySelectorAll("[data-recommended-segment]").forEach((button) => {
+          button.onclick = () => {
+            state.profilePersonaFilter = button.getAttribute("data-recommended-segment");
+            state.profileQuery = "";
+            closeSurveyModal();
+            navigate("profiles");
+          };
+        });
+        const emailDraftBtn = document.getElementById("survey-email-draft-btn");
+        if (emailDraftBtn) emailDraftBtn.onclick = createEmailDraft;
+
+        els["survey-setup-summary"].innerHTML = `
+          <div>
+            <p class="eyebrow">Survey dashboard snapshot</p>
+            <h4 class="card-title" style="margin-top:6px">${totalSurveys} surveys tracked across active teams</h4>
+            <p class="survey-empty-note">Use the Create Survey button in the page header to open the modal, set the objective and audience, then save a draft or generate a survey into local state.</p>
+          </div>
+          <div class="survey-setup-meta">
+            ${badge(`${avgCompletion}% avg completion`, "cool")}
+            ${badge(`${avgSend}% avg send rate`, "mint")}
+            ${badge(`${liveCount} live / ${draftCount} draft`, "sand")}
+          </div>
+        `;
+
+        els["survey-questions"].innerHTML = `
+          <div style="padding-top:6px">
+            <p class="field-label" style="margin:0 0 12px 0">Latest survey drafts</p>
+          </div>
+        ` + latestSurveys.map((survey, index) => `
+          <div class="survey-question-card">
+            <div class="survey-segment-head">
+              <p class="survey-question-title">${index + 1}. ${survey.title}</p>
+              ${badge(survey.status, survey.status === "Completed" ? "mint" : survey.status === "Live" ? "blue" : survey.status === "Analysis" ? "sand" : "cool")}
+            </div>
+            <p class="survey-question-meta">${survey.team} · ${survey.owner} · ${survey.updatedAt}</p>
+            <p class="survey-question-meta">Audience ${survey.audienceSize} · ${survey.questions} questions · ${survey.responses} responses</p>
+          </div>
+        `).join("");
+
+        const maxTeamCount = Math.max(...teamSummary.map(item => item.count), 1);
+        els["survey-segments"].innerHTML = `
+          <div class="survey-chart">
+            ${teamSummary.map((item, index) => {
+              const dotColor = ["#356ae6", "#515164", "#99a6bb", "#00bfbd"][index % 4];
+              const width = Math.max(18, Math.round((item.count / maxTeamCount) * 100));
+              return `
+                <div class="survey-chart-row">
+                  <div class="survey-chart-meta">
+                    <div class="survey-chart-label">
+                      <span class="survey-chart-dot" style="background:${dotColor}"></span>
+                      <p class="survey-question-title">${item.team}</p>
+                    </div>
+                    <span class="badge badge-mint">${item.count} surveys</span>
+                  </div>
+                  <div class="survey-chart-track">
+                    <div class="survey-chart-fill" style="width:${width}%"></div>
+                  </div>
+                  <div class="survey-chart-note">${item.live} live · ${item.completion}% average completion</div>
+                </div>
+              `;
+            }).join("")}
+            <div class="survey-active-block">
+              <div class="survey-segment-head">
+                <p class="survey-question-title">Currently running survey</p>
+                ${badge(activeSurvey.status, activeSurvey.status === "Completed" ? "mint" : activeSurvey.status === "Live" ? "blue" : activeSurvey.status === "Analysis" ? "sand" : "cool")}
+              </div>
+              <div class="survey-active-grid">
+                <div class="survey-active-metric">
+                  <div class="survey-active-value">${activeSurvey.sendRate}%</div>
+                  <div class="survey-active-label">Send rate</div>
+                </div>
+                <div class="survey-active-metric">
+                  <div class="survey-active-value">${activeSurvey.completionRate}%</div>
+                  <div class="survey-active-label">Completion rate</div>
+                </div>
+                <div class="survey-active-metric">
+                  <div class="survey-active-value">${activeSurvey.responses}</div>
+                  <div class="survey-active-label">Responses captured</div>
+                </div>
+              </div>
+              <div class="survey-active-copy">Title: ${activeSurvey.title}
+Team: ${activeSurvey.team} · ${activeSurvey.owner}
+Audience: ${activeSurvey.segment} · ${activeSurvey.audienceSize} users
+Goal: ${activeSurvey.goal || state.survey.goal} · Language: ${activeSurvey.language || state.survey.language}
+Questions: ${activeSurvey.questions} · Estimated time: ${activeSurvey.estimatedTime || "Not generated yet"}</div>
+            </div>
+          </div>
+        `;
+
+        els["survey-results"].innerHTML = statusSummary.map(([title, copy]) => `
+          <div class="survey-result-card">
+            <p class="survey-result-title">${title}</p>
+            <p class="survey-result-copy">${copy}</p>
+          </div>
+        `).join("");
+      }
+
+      function renderModals() {
+        const note = state.libraryItems.find(item => item.id === state.selectedNoteId);
+        const profile = profiles.find(item => item.id === state.selectedProfileId);
+
+        els["research-modal-backdrop"].classList.toggle("open", !!note);
+        if (note) {
+          const relatedProfiles = profiles.filter(profile => note.linkedUserIds.includes(profile.id));
+          els["research-modal-body"].innerHTML = `
+            <div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">${badge(note.type,"blue")}${badge(note.team,"cool")}${badge(note.language,"mint")}</div>
+              <h4 class="card-title" style="font-size:30px">${note.title}</h4>
+              <p class="card-copy" style="font-size:16px">${note.summary}</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-box">
+                <p class="label-sm">Tags</p>
+                <div class="chips">${note.tags.map(tag => badge(tag,"blue")).join("")}</div>
+              </div>
+              <div class="detail-box">
+                <p class="label-sm">Suggested insights</p>
+                <div class="detail-list">${note.insights.map(i => `<p style="margin:0;color:var(--heading);font-size:15px;line-height:1.6">${i}</p>`).join("")}</div>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-box">
+                <p class="label-sm">Pain points</p>
+                <div class="chips">${note.painPoints.map(point => badge(point, "warm")).join("")}</div>
+              </div>
+              <div class="detail-box">
+                <p class="label-sm">Evidence strength</p>
+                <div class="chips">${badge(note.signal, "cool")}${badge(note.evidence, "sand")}</div>
+              </div>
+            </div>
+            <div class="detail-box" style="background:var(--surface)">
+              <p class="label-sm">Related users</p>
+              <div class="chips" style="margin-top:14px">${relatedProfiles.map(profile => `<button class="detail-link" data-related-profile="${profile.id}">${profile.alias}</button>`).join("")}</div>
+            </div>
+          `;
+          document.querySelectorAll("[data-related-profile]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.profileQuery = profiles.find(p => p.id === btn.getAttribute("data-related-profile")).alias;
+              navigate("profiles");
+              openProfileModal(btn.getAttribute("data-related-profile"));
+            });
+          });
+        } else {
+          els["research-modal-body"].innerHTML = "";
+        }
+
+        els["profile-modal-backdrop"].classList.toggle("open", !!profile);
+        if (profile) {
+          const related = state.libraryItems.filter(item => item.linkedUserIds.includes(profile.id));
+          els["profile-modal-body"].innerHTML = `
+            <div>
+              <p class="label-sm">${profile.personas.join(" · ")}</p>
+              <h4 class="card-title" style="font-size:30px">${profile.alias}</h4>
+              <p class="card-copy" style="font-size:16px">${profile.languages.join(" / ")} · ${profile.level} · ${profile.goal}</p>
+            </div>
+            <div class="chips">${badge(`${profile.churnRisk} churn risk`, profile.churnRisk==="High"?"warm":profile.churnRisk==="Medium"?"sand":"mint")}${profile.motivations.map(item => badge(item,"blue")).join("")}</div>
+            <div class="mini-stat-grid">
+              <div class="mini-stat"><div class="mini-stat-value">${profile.confidence}%</div><div class="mini-stat-label">Profile match confidence</div></div>
+              <div class="mini-stat"><div class="mini-stat-value">${related.length}</div><div class="mini-stat-label">Linked research notes</div></div>
+              <div class="mini-stat"><div class="mini-stat-value">${profile.behaviors.length}</div><div class="mini-stat-label">Observed behavior patterns</div></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-box">
+                <p class="label-sm">Pain points</p>
+                <div class="chips">${profile.painPoints.map(item => badge(item,"warm")).join("")}</div>
+              </div>
+              <div class="detail-box">
+                <p class="label-sm">Behavior</p>
+                <div class="detail-list">${profile.behaviors.map(item => `<p style="margin:0;color:var(--heading);font-size:15px;line-height:1.6">${item}</p>`).join("")}</div>
+              </div>
+            </div>
+            <div class="detail-box" style="background:var(--surface)">
+              <p class="label-sm">Related research</p>
+              <div class="detail-list" style="margin-top:14px">
+                ${related.map(item => `
+                  <article style="padding:16px;border-radius:12px;border:1px solid var(--line-soft);background:var(--surface-muted)">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">${badge(item.type,"blue")}${badge(item.team,"cool")}</div>
+                    <h5 style="margin:12px 0 0 0;font-size:18px;color:var(--heading)">${item.title}</h5>
+                    <p style="margin:8px 0 0 0;font-size:14px;line-height:1.6;color:var(--text-muted)">${item.summary}</p>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+            <div style="display:flex;justify-content:end">
+              <button class="btn-primary" id="to-upload-btn">Upload file</button>
+            </div>
+          `;
+          document.getElementById("to-upload-btn").onclick = () => {
+            closeModals();
+            openUploadModal();
+          };
+        } else {
+          els["profile-modal-body"].innerHTML = "";
+        }
+
+        els["upload-modal-backdrop"].classList.toggle("open", state.uploadOpen);
+        els["survey-modal-backdrop"].classList.toggle("open", state.surveyModalOpen);
+      }
+
+      function renderPageMeta() {
+        const meta = {
+          dashboard: {
+            title: "Dashboard",
+            action: "Add Research Source",
+            sectionTitle: "Research Intelligence Home",
+            sectionDesc: "Use the home dashboard to search globally, review recent sources, open personas, and move from evidence review into deeper research workflows."
+          },
+          research: {
+            title: "Research Library",
+            action: "Export Summary",
+            sectionTitle: "Filtered Research Evidence",
+            sectionDesc: "The Dashboard can deep-link into the library with a selected pain point. Open any card to review the note and jump directly to a related user profile."
+          },
+          profiles: {
+            title: "User Profiles",
+            action: "Export Profiles",
+            sectionTitle: "Profile Search Connected to Research",
+            sectionDesc: "Open a user directly from the research note modal, then review goals, motivations, pain points, and related evidence before opening the upload popup."
+          },
+          survey: {
+            title: "Survey Dashboard",
+            action: "Create Survey",
+            sectionTitle: "Track Latest Surveys, Ownership, and Delivery",
+            sectionDesc: "Review the newest survey drafts, ownership by team, send rate, completion rate, and status progression. Use Create Survey to add a new mock draft."
+          }
+        }[state.route];
+
+        els["topbar-title"].textContent = meta.title;
+        els["topbar-action"].textContent = meta.action;
+        els["topbar-secondary"].textContent = state.route === "dashboard" ? "View Library" : "Upload document";
+        els["topbar-eyebrow"].textContent = state.route === "profiles" ? "Learner evidence directory" : state.route === "survey" ? "Mock survey generation workspace" : "AI Research Insight Assistant";
+        els["topbar-eyebrow"].style.color = state.route === "profiles" || state.route === "survey" ? "#356ae6" : "";
+        els["section-title"].textContent = meta.sectionTitle;
+        els["section-desc"].textContent = meta.sectionDesc;
+        els["topbar-secondary"].onclick = state.route === "dashboard" ? () => navigate("research") : openUploadModal;
+        els["topbar-action"].onclick = state.route === "dashboard" ? openUploadModal : () => {};
+
+        if (state.route === "profiles") {
+          document.querySelector(".workspace .label").textContent = "Profile cards summarize who the learner is, why they learn, what blocks them, and which evidence supports the pattern.";
+          document.querySelector(".workspace .value").textContent = "";
+        } else if (state.route === "survey") {
+          document.querySelector(".workspace .label").textContent = "Survey Dashboard tracks survey creation, rollout, and mock analysis in one place.";
+          document.querySelector(".workspace .value").textContent = "Use Create Survey to open the setup modal and add a new frontend-only survey draft to this dashboard.";
+        } else {
+          document.querySelector(".workspace .label").textContent = "Presentation-ready overview for stakeholder storytelling.";
+          document.querySelector(".workspace .value").textContent = "Use the flow to move from signal discovery to evidence review and then back into upload-driven insight generation.";
+        }
+      }
+
+      function renderVisibility() {
+        ["dashboard","research","profiles","survey"].forEach(route => {
+          document.getElementById(`page-${route}`).classList.toggle("hidden", state.route !== route);
+        });
+      }
+
+      function render() {
+        renderNav();
+        renderPageMeta();
+        renderVisibility();
+        renderDashboard();
+        renderResearch();
+        renderProfiles();
+        renderSurvey();
+        renderUpload();
+        renderModals();
+      }
+
+      document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", closeModals));
+      els["research-modal-backdrop"].addEventListener("click", (e) => { if (e.target === els["research-modal-backdrop"]) closeModals(); });
+      els["profile-modal-backdrop"].addEventListener("click", (e) => { if (e.target === els["profile-modal-backdrop"]) closeModals(); });
+      els["upload-modal-backdrop"].addEventListener("click", (e) => { if (e.target === els["upload-modal-backdrop"]) closeUploadModal(); });
+      els["survey-modal-backdrop"].addEventListener("click", (e) => { if (e.target === els["survey-modal-backdrop"]) closeModals(); });
+
+      render();
+    </script>
+  </body>
+</html>
